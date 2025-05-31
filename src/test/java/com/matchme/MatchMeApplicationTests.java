@@ -1,4 +1,4 @@
-package com.example.match_me;
+package com.matchme;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
