@@ -3,6 +3,9 @@ package com.matchme.entities;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Past;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 
@@ -33,6 +36,9 @@ public class Profile {
 
     }
 
+public Profile() {
+        // Default constructor
+    }
     public Long getId() {
         return id;
     }
