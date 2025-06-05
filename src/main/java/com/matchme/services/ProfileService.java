@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 
 import com.matchme.entities.Profile;
 import com.matchme.repositories.ProfileRepository;
-import com.matchme.dto.RegisterUserDTO;
+import com.matchme.dto.RegisterDTO;
 
 @Service
 public class ProfileService {
@@ -39,6 +39,7 @@ public class ProfileService {
         newProfile.setLastName(registerDto.getLastName());
         newProfile.setEmail(registerDto.getEmail());
         newProfile.setBirthDate(registerDto.getBirthDate());
+        newProfile.setGender(registerDto.getGender());
         newProfile.setOwnExperienceLevel(registerDto.getOwnExperienceLevel());
         newProfile.setOwnPace(registerDto.getOwnPace());
         newProfile.setOwnRegion(registerDto.getOwnRegion());
@@ -79,21 +80,5 @@ public class ProfileService {
     public Profile addProfile(Profile profile) {
         return profileRepository.save(profile);
     }
-    
-    //create profile from RegisterUserDTO
-    public Profile createProfileFromRegisterDTO(RegisterUserDTO dto) {
-        Profile profile = new Profile();
-        profile.setFirstName(dto.getFirstName());
-        profile.setLastName(dto.getLastName());
-        profile.setEmail(dto.getEmail());
-        profile.setPassword(dto.getPassword());
-        profile.setBirthDate(dto.getBirthDate());
-        profile.setGender(dto.getGender());
-        profile.setOwnExperienceLevel(dto.getOwnExperienceLevel());
-        profile.setOwnPace(dto.getOwnPace());
-        profile.setOwnRegion(dto.getOwnRegion());
-        profile.setOwnLanguages(dto.getOwnLanguages());
-        profile.setOwnHikeTypes(dto.getOwnHikeTypes());
-        return profile;
-    }
+
 }
