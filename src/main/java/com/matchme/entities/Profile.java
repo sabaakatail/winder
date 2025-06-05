@@ -39,6 +39,13 @@ public class Profile {
     @Column(length = 1000)
     private String aboutMe;
 
+    
+    @NotNull(message = "Gender must not be null")
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Gender gender;
+
+
     private String profilePictureUrl;  //Path/URL to the image
 
     // --- User's OWN Hiking Biographical Data ---
@@ -103,13 +110,14 @@ public class Profile {
     }
 
     // Fields like aboutMe, profilePictureUrl, and all the preferred... attributes are not included, could be filled later
-    public Profile(String firstName, String lastName, String email, String password, LocalDate birthDate,
+    public Profile(String firstName, String lastName, String email, String password, LocalDate birthDate, Gender gender,
                    ExperienceLevel ownExperienceLevel, Pace ownPace, Region ownRegion) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.password = password;
         this.birthDate = birthDate;
+        this.gender= gender; 
         this.ownExperienceLevel = ownExperienceLevel;
         this.ownPace = ownPace;
         this.ownRegion = ownRegion;
@@ -246,6 +254,13 @@ public class Profile {
     }
     public void setProfileCompleted(boolean profileCompleted) {
         this.profileCompleted = profileCompleted;
+    }
+
+    public Gender getGender() {
+        return gender;
+    }
+    public void setGender(Gender gender) {
+        this.gender = gender;
     }
 
 }
