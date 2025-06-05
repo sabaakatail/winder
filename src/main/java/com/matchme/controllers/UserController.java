@@ -17,7 +17,7 @@ import com.matchme.dto.UserAboutMeDTO;
 import com.matchme.entities.Profile;
 import com.matchme.dto.UserBioDataDTO;
 import com.matchme.dto.UserNamePictureDTO;
-import com.matchme.dto.RegisterUserDTO;
+import com.matchme.dto.RegisterDTO;
 
 
 @RestController
@@ -55,8 +55,8 @@ public class UserController {
 
     // Register a new user
     @PostMapping("/register")
-    public Profile registerUser(@RequestBody RegisterUserDTO registerUserDTO) {
-        Profile profile = profileService.createProfileFromRegisterDTO(registerUserDTO);
+    public Profile registerUser(@RequestBody RegisterDTO registerDTO) {
+        Profile profile = profileService.register(registerDTO);
         return profileService.addProfile(profile);
     }
 
