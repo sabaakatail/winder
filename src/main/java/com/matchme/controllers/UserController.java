@@ -53,11 +53,6 @@ public class UserController {
                 .map(UserBioDataDTO::fromProfile);
     }
 
-    // Register a new user
-    @PostMapping("/register")
-    public Profile registerUser(@RequestBody RegisterDTO registerDTO) {
-        Profile profile = profileService.register(registerDTO);
-        return profileService.addProfile(profile);
-    }
+
 
 }
