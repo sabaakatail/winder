@@ -4,17 +4,46 @@ import java.time.LocalDate;
 import java.util.Set;
 import com.matchme.enums.*;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Past;
+
 public class RegisterDTO {
+
+    @NotBlank(message = "First name must not be blank")
     private String firstName;
+
+    @NotBlank(message = "Last name must not be blank")
     private String lastName;
+
+    @NotBlank(message = "Email must not be blank")
+    @Email(message = "Please provide a valid email address")
     private String email;
+
+    @NotBlank(message = "Password must not be blank")
     private String password;
+
+    @NotNull(message = "Birth date must not be null")
+    @Past(message = "Birth date must be in the past")
     private LocalDate birthDate;
+
+    @NotNull(message = "Gender must not be null")
     private Gender gender;
+
+    @NotNull(message = "Experience level must not be null")
     private ExperienceLevel ownExperienceLevel;
+
+    @NotNull(message = "Pace must not be null")
     private Pace ownPace;
+
+    @NotNull(message = "Region must not be null")
     private Region ownRegion;
+
+    @NotEmpty(message = "At least one language must be selected")
     private Set<Language> ownLanguages;
+    @NotEmpty(message = "At least one hike type must be selected")
     private Set<HikeType> ownHikeTypes;
 
     public RegisterDTO() {}
