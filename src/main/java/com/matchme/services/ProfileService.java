@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import com.matchme.entities.Profile;
 import com.matchme.repositories.ProfileRepository;
 import com.matchme.dto.RegisterDTO;
+import com.matchme.dto.UserPreferenceDTO;
 
 @Service
 public class ProfileService {
@@ -54,8 +55,22 @@ public class ProfileService {
     }
 
     // Retrieve a profile by ID
-    public Optional<Profile> getProfileById(Long id) {
-        return profileRepository.findById(id);
+  public Optional<Profile> getProfileById(Long id) {
+    return profileRepository.findById(id);        
+  }
+
+
+    // Update user preferences
+    @Transactional
+    public void updateUserPreferences(Long id, UserPreferenceDTO preferences) {
+        Profile profile = profileRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Profile not found with ID: " + id));
+        profile.setPreferredExperienceLevel(preferences.getPreferredExperienceLevel());
+        profile.setPreferredPace(preferences.getPreferredPace());
+        profile.setPreferredRegion(preferences.getPreferredRegion());
+        profile.setPreferredLanguages(preferences.getPreferredLanguages());
+        profile.setPreferredHikeTypes(preferences.getPreferredHikeTypes());
+        profileRepository.save(profile);
     }
 
     // Will add other profile management methods here
