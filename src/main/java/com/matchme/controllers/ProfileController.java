@@ -29,10 +29,5 @@ public class ProfileController {
         return profileService.getProfileById(id);
     }
 
-    //add a new profile 
-    @PostMapping
-    public Profile addProfile(Profile profile) {
-        return profileService.addProfile(profile);
-    }
-    
+
 }
