@@ -3,6 +3,7 @@ package com.matchme.services;
 import com.matchme.dto.RegisterDTO;
 import com.matchme.entities.Profile;
 import com.matchme.repositories.ProfileRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -14,56 +15,31 @@ public class AuthService {
 
     private final ProfileRepository profileRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ProfileService profileService;
 
-    public AuthService(ProfileRepository profileRepository, PasswordEncoder passwordEncoder) {
+    public AuthService(ProfileRepository profileRepository, PasswordEncoder passwordEncoder, ProfileService profileService) {
         this.profileRepository = profileRepository;
         this.passwordEncoder = passwordEncoder;
+        this.profileService = profileService;
+
     }
 
+    @Transactional // Ensure the entire registration process is a single transaction
     // Registers a new user, handle email existence check and password hashing
+    // Delegate the profile creation to ProfileService
     public Profile register(RegisterDTO registerDto) {
-        // Check if email already exists
+        // 1. Check if email already exists
         Optional<Profile> existingProfile = profileRepository.findByEmail(registerDto.getEmail());
         if (existingProfile.isPresent()) {
             throw new RuntimeException("Profile with this email already exists!");
             // throw new UserAlreadyExistException("Email already exists: " + registerDto.getEmail());
         }
-
-        // Create new Profile entity
-        Profile newProfile = new Profile();
-
-        // Map fields from DTO to Entity
-        newProfile.setFirstName(registerDto.getFirstName());
-        newProfile.setLastName(registerDto.getLastName());
-        newProfile.setEmail(registerDto.getEmail());
-        newProfile.setBirthDate(registerDto.getBirthDate());
-        newProfile.setGender(registerDto.getGender());
-        newProfile.setOwnExperienceLevel(registerDto.getOwnExperienceLevel());
-        newProfile.setOwnPace(registerDto.getOwnPace());
-        newProfile.setOwnRegion(registerDto.getOwnRegion());
-        newProfile.setOwnHikeTypes(new HashSet<>(registerDto.getOwnHikeTypes()));
-        newProfile.setOwnLanguages(new HashSet<>(registerDto.getOwnLanguages()));
-
-        // Hash the password
+        // 2. Hash the plain-text password
         String hashedPassword = passwordEncoder.encode(registerDto.getPassword());
-        newProfile.setPassword(hashedPassword);
 
-        // Set initial "preferred hike partner" attributes to null or empty sets
-        newProfile.setPreferredExperienceLevel(null);
-        newProfile.setPreferredPace(null);
-        newProfile.setPreferredRegion(null);
-        newProfile.setPreferredHikeTypes(new HashSet<>());
-        newProfile.setPreferredLanguages(new HashSet<>());
-
-        newProfile.setAboutMe(null);
-        // Set default profile picture URL
-        newProfile.setProfilePictureUrl("URL/path/to/the/default_placeholder_image.png");
-
-        // Set default profile status
-        newProfile.setProfileCompleted(false);
-
-        // Save the entity
-        return profileRepository.save(newProfile);
+        /* 3. Delegate the actual creation of the Profile entity to the ProfileService
+              Pass the original DTO (for profile data) and the hashed password */
+        return profileService.createProfile(registerDto, hashedPassword);
     }
 
 }

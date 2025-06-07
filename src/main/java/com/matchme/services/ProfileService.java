@@ -2,6 +2,7 @@ package com.matchme.services;
 import java.util.HashSet;
 import java.util.Optional;
 
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -20,11 +21,45 @@ public class ProfileService {
         this.profileRepository = profileRepository;
     }
 
+    // Create new Profile entity
+    @Transactional
+    public Profile createProfile(RegisterDTO registerDto, String hashedPassword) {
+        Profile newProfile = new Profile();
 
-    //Get by ID
+        // Map fields from DTO to Entity
+        newProfile.setFirstName(registerDto.getFirstName());
+        newProfile.setLastName(registerDto.getLastName());
+        newProfile.setEmail(registerDto.getEmail());
+        newProfile.setPassword(hashedPassword);
+        newProfile.setBirthDate(registerDto.getBirthDate());
+        newProfile.setGender(registerDto.getGender());
+        // Map own hiking attributes
+        newProfile.setOwnExperienceLevel(registerDto.getOwnExperienceLevel());
+        newProfile.setOwnPace(registerDto.getOwnPace());
+        newProfile.setOwnRegion(registerDto.getOwnRegion());
+        newProfile.setOwnHikeTypes(new HashSet<>(registerDto.getOwnHikeTypes()));
+        newProfile.setOwnLanguages(new HashSet<>(registerDto.getOwnLanguages()));
+        // Initialize preference fields as empty or null
+        newProfile.setPreferredExperienceLevel(null);
+        newProfile.setPreferredPace(null);
+        newProfile.setPreferredRegion(null);
+        newProfile.setPreferredHikeTypes(new HashSet<>());
+        newProfile.setPreferredLanguages(new HashSet<>());
+        // Set default values for a new profile
+        newProfile.setAboutMe(null);
+        newProfile.setProfilePictureUrl("URL/path/to/the/default_placeholder_image.png");
+        newProfile.setProfileCompleted(false);
+        // Save the entity
+        return profileRepository.save(newProfile);
+    }
+
+    // Retrieve a profile by ID
     public Optional<Profile> getProfileById(Long id) {
         return profileRepository.findById(id);
     }
 
+    // Will add other profile management methods here
 
 }
+
+
