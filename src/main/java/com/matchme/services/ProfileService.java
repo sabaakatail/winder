@@ -2,6 +2,7 @@ package com.matchme.services;
 import java.util.HashSet;
 import java.util.Optional;
 
+import com.matchme.exceptions.ResourceNotFoundException;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -54,17 +55,18 @@ public class ProfileService {
         return profileRepository.save(newProfile);
     }
 
-    // Retrieve a profile by ID
-  public Optional<Profile> getProfileById(Long id) {
-    return profileRepository.findById(id);        
-  }
+    // Retrieve a profile by ID, throw ResourceNotFoundException if no profile is found
+    public Profile getProfileById(Long id) {
+        return profileRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Profile not found with id: " + id));
+    }
 
 
     // Update user preferences
     @Transactional
     public void updateUserPreferences(Long id, UserPreferenceDTO preferences) {
         Profile profile = profileRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Profile not found with ID: " + id));
+            .orElseThrow(() -> new ResourceNotFoundException("Profile not found with ID: " + id));
         profile.setPreferredExperienceLevel(preferences.getPreferredExperienceLevel());
         profile.setPreferredPace(preferences.getPreferredPace());
         profile.setPreferredRegion(preferences.getPreferredRegion());
