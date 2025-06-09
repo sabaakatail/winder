@@ -2,6 +2,7 @@ package com.matchme.services;
 
 import com.matchme.dto.RegisterDTO;
 import com.matchme.entities.Profile;
+import com.matchme.exceptions.UserAlreadyExistException;
 import com.matchme.repositories.ProfileRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,14 +26,13 @@ public class AuthService {
     }
 
     @Transactional // Ensure the entire registration process is a single transaction
-    // Registers a new user, handle email existence check and password hashing
+    // Registers a new user, handle email uniqueness check and password hashing
     // Delegate the profile creation to ProfileService
     public Profile register(RegisterDTO registerDto) {
         // 1. Check if email already exists
         Optional<Profile> existingProfile = profileRepository.findByEmail(registerDto.getEmail());
         if (existingProfile.isPresent()) {
-            throw new RuntimeException("Profile with this email already exists!");
-            // throw new UserAlreadyExistException("Email already exists: " + registerDto.getEmail());
+            throw new UserAlreadyExistException("Email already exists: " + registerDto.getEmail());
         }
         // 2. Hash the plain-text password
         String hashedPassword = passwordEncoder.encode(registerDto.getPassword());
