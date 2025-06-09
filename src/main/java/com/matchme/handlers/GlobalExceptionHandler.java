@@ -1,5 +1,6 @@
 package com.matchme.handlers;
 
+import com.matchme.exceptions.ResourceNotFoundException;
 import com.matchme.exceptions.UserAlreadyExistException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -30,6 +31,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Object> handleUserAlreadyExist(UserAlreadyExistException ex) {
         return buildErrorResponse(ex, HttpStatus.CONFLICT); // Return 409
     }
+
+    // Handler for ResourceNotFoundException
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<Object> handleResourceNotFound(ResourceNotFoundException ex) {
+        return buildErrorResponse(ex, HttpStatus.NOT_FOUND); // Return 404
+    }
+
 
 
 }
