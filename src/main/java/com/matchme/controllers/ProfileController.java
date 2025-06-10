@@ -23,11 +23,7 @@ public class ProfileController {
         // Default constructor
     }
 
-    //get profile by ID
-    @GetMapping("/{id}")
-    public Optional<Profile> getProfileById(@PathVariable Long id) {
-        return profileService.getProfileById(id);
-    }
+ 
 
 
 }
