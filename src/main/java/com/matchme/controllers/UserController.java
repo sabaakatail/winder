@@ -4,9 +4,7 @@ package com.matchme.controllers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -18,8 +16,6 @@ import com.matchme.entities.Profile;
 import com.matchme.dto.UserBioDataDTO;
 import com.matchme.dto.UserNamePictureDTO;
 import com.matchme.dto.UserPreferenceDTO;
-
-import jakarta.validation.Valid;
 
 
 @RestController
@@ -57,11 +53,10 @@ public class UserController {
 
     //get User Preferences section of a user
     @ResponseStatus(HttpStatus.OK)
-    @PatchMapping("/{id}/preferences")
-    public UserPreferenceDTO updateUserPreferences(@PathVariable Long id, @Valid @RequestBody UserPreferenceDTO preferences) {
-        profileService.updateUserPreferences(id, preferences);
+    @GetMapping("/{id}/preferences")
+    public UserPreferenceDTO getUserPreferences(@PathVariable Long id) {
         Profile profile = profileService.getProfileById(id);
-            return UserPreferenceDTO.fromProfile(profile);
+        return UserPreferenceDTO.fromProfile(profile);
     }
 
 

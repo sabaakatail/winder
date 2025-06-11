@@ -1,8 +1,13 @@
 package com.matchme.dto;
 
+import jakarta.validation.constraints.NotBlank;
+
 public class UserNamePictureDTO {
+    @NotBlank(message = "First name must not be blank")
     private String firstName;
+    @NotBlank(message = "Last name must not be blank")
     private String lastName;
+    
     private String profilePictureUrl;
 
     public UserNamePictureDTO(String firstName, String lastName, String profilePictureUrl) {

@@ -2,23 +2,13 @@ package com.matchme.dto;
 
 import java.util.Set;
 import com.matchme.enums.*;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
 
 public class UserPreferenceDTO {
-    @NotNull(message = "Preferred experience level must not be null")
+   
     private ExperienceLevel preferredExperienceLevel;
-
-    @NotNull(message = "Preferred pace must not be null")
     private Pace preferredPace;
-
-    @NotNull(message = "Preferred region must not be null")
     private Region preferredRegion;
-
-    @NotEmpty(message = "At least one preferred language must be selected")
     private Set<Language> preferredLanguages;
-
-    @NotEmpty(message = "At least one preferred hike type must be selected")
     private Set<HikeType> preferredHikeTypes;
 
     public UserPreferenceDTO() {}

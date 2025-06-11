@@ -12,6 +12,9 @@ import com.matchme.entities.Profile;
 import com.matchme.repositories.ProfileRepository;
 import com.matchme.dto.RegisterDTO;
 import com.matchme.dto.UserPreferenceDTO;
+import com.matchme.dto.UserBioDataDTO;
+import com.matchme.dto.UserNamePictureDTO;
+import com.matchme.dto.UserAboutMeDTO;
 
 @Service
 public class ProfileService {
@@ -75,8 +78,43 @@ public class ProfileService {
         profileRepository.save(profile);
     }
 
-    // Will add other profile management methods here
+    // Update user name and picture 
+    @Transactional
+    public void updateUserNamePicture(Long id, UserNamePictureDTO dto) {
+        Profile profile = profileRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Profile not found with id: " + id));
+        profile.setFirstName(dto.getFirstName());
+        profile.setLastName(dto.getLastName());
+        profile.setProfilePictureUrl(dto.getProfilePictureUrl());
+        profileRepository.save(profile);
+    }
 
+    // Update user bio data
+    @Transactional
+    public void updateUserBio(Long id, UserBioDataDTO dto) {
+        Profile profile = profileRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Profile not found with id: " + id));
+        profile.setOwnExperienceLevel(dto.getOwnExperienceLevel());
+        profile.setOwnPace(dto.getOwnPace());
+        profile.setOwnRegion(dto.getOwnRegion());
+        profile.setOwnLanguages(dto.getOwnLanguages());
+        profile.setOwnHikeTypes(dto.getOwnHikeTypes());
+        profileRepository.save(profile);
+    }
+
+    // Update user about me 
+    @Transactional
+    public void updateUserAboutMe(Long id, UserAboutMeDTO dto) {
+        Profile profile = profileRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Profile not found with id: " + id));
+        profile.setFirstName(dto.getFirstName());
+        profile.setLastName(dto.getLastName());
+        profile.setBirthDate(dto.getBirthDate());
+        profile.setGender(dto.getGender());
+        profile.setAboutMe(dto.getAboutMe());
+        profileRepository.save(profile);
+    }
 }
+   
 
 
