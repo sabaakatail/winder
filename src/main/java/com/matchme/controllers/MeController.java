@@ -29,6 +29,7 @@ public class MeController {
     }
 
     // Helper method to get the current authenticated user's ID
+    //can later change the ID to something else if we decide to use a different principal type
     private Long getCurrentUserId() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return (Long) authentication.getPrincipal();
