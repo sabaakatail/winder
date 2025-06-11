@@ -1,5 +1,7 @@
 package com.matchme.controllers;
 
+import com.matchme.dto.LoginDTO;
+import com.matchme.dto.LoginResponseDTO;
 import com.matchme.dto.RegisterDTO;
 import com.matchme.dto.RegisterResponseDTO;
 import com.matchme.entities.Profile;
@@ -32,5 +34,10 @@ public class AuthController {
         // Return the DTO in a ResponseEntity with an HTTP 201 Created status
         return new ResponseEntity<>(responseDto, HttpStatus.CREATED);
     }
-
+    // Endpoint for user login, validate the credentials, returns a JWT if success
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponseDTO> login(@Valid @RequestBody LoginDTO loginDTO) {
+        LoginResponseDTO responseDto = authService.login(loginDTO);
+        return new ResponseEntity<>(responseDto, HttpStatus.OK);
+    }
 }
