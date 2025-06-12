@@ -69,32 +69,28 @@ public class MeController {
     @PutMapping("/preferences")
     public UserPreferenceDTO updateCurrentUserPreferences(@RequestBody UserPreferenceDTO preferences) {
         Long userId = getCurrentUserId();
-        profileService.updateUserPreferences(userId, preferences); // all fields will be returned by the frontend
-        Profile profile = profileService.getProfileById(userId);
+        Profile profile = profileService.updateUserPreferences(userId, preferences);
         return UserPreferenceDTO.fromProfile(profile);
     }
 
     @PutMapping("/")
     public UserNamePictureDTO updateCurrentUserNamePicture(@RequestBody UserNamePictureDTO userNamePictureDTO) {
         Long userId = getCurrentUserId();
-        profileService.updateUserNamePicture(userId, userNamePictureDTO);
-        Profile profile = profileService.getProfileById(userId);
+        Profile profile = profileService.updateUserNamePicture(userId, userNamePictureDTO);
         return UserNamePictureDTO.fromProfile(profile);
     }
 
     @PutMapping("/bio")
     public UserBioDataDTO updateCurrentUserBio(@RequestBody UserBioDataDTO userBioDataDTO) {
         Long userId = getCurrentUserId();
-        profileService.updateUserBio(userId, userBioDataDTO);
-        Profile profile = profileService.getProfileById(userId);
+        Profile profile = profileService.updateUserBio(userId, userBioDataDTO);
         return UserBioDataDTO.fromProfile(profile);
     }
 
     @PutMapping("/profile")
     public UserAboutMeDTO updateCurrentUserAboutMe(@RequestBody UserAboutMeDTO userAboutMeDTO) {
         Long userId = getCurrentUserId();
-        profileService.updateUserAboutMe(userId, userAboutMeDTO);
-        Profile profile = profileService.getProfileById(userId);
+        Profile profile = profileService.updateUserAboutMe(userId, userAboutMeDTO);
         return UserAboutMeDTO.fromProfile(profile);
     }
 

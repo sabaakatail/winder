@@ -5,15 +5,11 @@ import java.time.LocalDate;
 import com.matchme.entities.Profile;
 import com.matchme.enums.Gender;
 
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
 
 public class UserAboutMeDTO {
-    @NotBlank(message = "First name must not be blank")
-    private String firstName;
-    @NotBlank(message = "Last name must not be blank")
-    private String lastName;
+
     @NotNull(message = "Birth date must not be null")
     @Past(message = "Birth date must be in the past")
     private LocalDate birthDate;
@@ -22,9 +18,8 @@ public class UserAboutMeDTO {
     private String aboutMe;
     // DO WE need email? 
 
-    public UserAboutMeDTO(String firstName, String lastName, LocalDate birthDate, Gender gender, String aboutMe) {
-        this.firstName = firstName;
-        this.lastName = lastName;
+    public UserAboutMeDTO(LocalDate birthDate, Gender gender, String aboutMe) {
+    
         this.birthDate = birthDate;
         this.gender = gender;
         this.aboutMe = aboutMe;
@@ -32,21 +27,12 @@ public class UserAboutMeDTO {
 
     public static UserAboutMeDTO fromProfile(Profile profile) {
         return new UserAboutMeDTO(
-            profile.getFirstName(),
-            profile.getLastName(),
             profile.getBirthDate(),
             profile.getGender(),
             profile.getAboutMe()
         );
     }
 
-    public String getFirstName() {
-        return firstName;
-    }
-
-    public String getLastName() {
-        return lastName;
-    }
 
     public LocalDate getBirthDate() {
         return birthDate;
@@ -58,14 +44,6 @@ public class UserAboutMeDTO {
 
     public String getAboutMe() {
         return aboutMe;
-    }
-
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
-
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
     }
 
     public void setBirthDate(LocalDate birthDate) {

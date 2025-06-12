@@ -1,11 +1,7 @@
 package com.matchme.services;
 import java.util.HashSet;
-import java.util.Optional;
-
 import com.matchme.exceptions.ResourceNotFoundException;
 import jakarta.transaction.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.matchme.entities.Profile;
@@ -67,7 +63,7 @@ public class ProfileService {
 
     // Update user preferences
     @Transactional
-    public void updateUserPreferences(Long id, UserPreferenceDTO preferences) {
+    public Profile updateUserPreferences(Long id, UserPreferenceDTO preferences) {
         Profile profile = profileRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Profile not found with ID: " + id));
         profile.setPreferredExperienceLevel(preferences.getPreferredExperienceLevel());
@@ -75,23 +71,23 @@ public class ProfileService {
         profile.setPreferredRegion(preferences.getPreferredRegion());
         profile.setPreferredLanguages(preferences.getPreferredLanguages());
         profile.setPreferredHikeTypes(preferences.getPreferredHikeTypes());
-        profileRepository.save(profile);
+        return profileRepository.save(profile);
     }
 
     // Update user name and picture 
     @Transactional
-    public void updateUserNamePicture(Long id, UserNamePictureDTO dto) {
+    public Profile updateUserNamePicture(Long id, UserNamePictureDTO dto) {
         Profile profile = profileRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Profile not found with id: " + id));
         profile.setFirstName(dto.getFirstName());
         profile.setLastName(dto.getLastName());
         profile.setProfilePictureUrl(dto.getProfilePictureUrl());
-        profileRepository.save(profile);
+        return profileRepository.save(profile);
     }
 
     // Update user bio data
     @Transactional
-    public void updateUserBio(Long id, UserBioDataDTO dto) {
+    public Profile updateUserBio(Long id, UserBioDataDTO dto) {
         Profile profile = profileRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Profile not found with id: " + id));
         profile.setOwnExperienceLevel(dto.getOwnExperienceLevel());
@@ -99,22 +95,20 @@ public class ProfileService {
         profile.setOwnRegion(dto.getOwnRegion());
         profile.setOwnLanguages(dto.getOwnLanguages());
         profile.setOwnHikeTypes(dto.getOwnHikeTypes());
-        profileRepository.save(profile);
+        return profileRepository.save(profile);
     }
 
     // Update user about me 
     @Transactional
-    public void updateUserAboutMe(Long id, UserAboutMeDTO dto) {
+    public Profile updateUserAboutMe(Long id, UserAboutMeDTO dto) {
         Profile profile = profileRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Profile not found with id: " + id));
-        profile.setFirstName(dto.getFirstName());
-        profile.setLastName(dto.getLastName());
         profile.setBirthDate(dto.getBirthDate());
         profile.setGender(dto.getGender());
         profile.setAboutMe(dto.getAboutMe());
-        profileRepository.save(profile);
+        return profileRepository.save(profile);
     }
 }
-   
+
 
 
