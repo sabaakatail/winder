@@ -2,7 +2,6 @@ package com.matchme.services;
 
 import com.matchme.entities.Profile;
 import com.matchme.repositories.ProfileRepository;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -25,13 +24,8 @@ public class AppUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         Profile userProfile = profileRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
-        // Convert our Profile entity into a Spring Security UserDetails object
-        // The User object takes username, password, and a collection of authorities/roles
-        return new User(
-                userProfile.getEmail(),
-                userProfile.getPassword(),
-                // Simple approach for an application where all users have the same level of permission
-                Collections.emptyList()
-        );
+        // Return a new custom UserDetails object, which will be
+        // placed in the security context after a successful login
+        return new CustomUserDetails(userProfile);
     }
 }
