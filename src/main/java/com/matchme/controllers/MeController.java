@@ -1,5 +1,6 @@
 package com.matchme.controllers;
 
+import com.matchme.services.CustomUserDetails;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -29,10 +30,12 @@ public class MeController {
     }
 
     // Helper method to get the current authenticated user's ID
-    //can later change the ID to something else if we decide to use a different principal type
     private Long getCurrentUserId() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return (Long) authentication.getPrincipal();
+        // The principal is our CustomUserDetails object
+        CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
+        // Return the ID directly from the in-memory object
+        return userDetails.getId();
     }
 
     //which is a shortcut to /users/{id} for the authenticated user.
