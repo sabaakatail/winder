@@ -1,9 +1,6 @@
 package com.matchme.controllers;
 
-import com.matchme.services.CustomUserDetails;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -17,6 +14,8 @@ import com.matchme.dto.UserPreferenceDTO;
 import com.matchme.entities.Profile;
 import com.matchme.services.ProfileService;
 
+import static com.matchme.utils.SecurityUtils.getCurrentUserId;
+
 @RestController
 @RequestMapping("/v1/api/me")
 public class MeController {
@@ -27,15 +26,6 @@ public class MeController {
 
     public MeController() {
         // Default constructor
-    }
-
-    // Helper method to get the current authenticated user's ID
-    private Long getCurrentUserId() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        // The principal is our CustomUserDetails object
-        CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
-        // Return the ID directly from the in-memory object
-        return userDetails.getId();
     }
 
     //which is a shortcut to /users/{id} for the authenticated user.
