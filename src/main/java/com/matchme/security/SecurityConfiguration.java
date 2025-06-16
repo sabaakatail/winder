@@ -11,6 +11,7 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import static org.springframework.security.config.Customizer.withDefaults;
 import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
@@ -20,27 +21,33 @@ import static org.springframework.security.config.http.SessionCreationPolicy.STA
 @EnableWebSecurity
 public class SecurityConfiguration {
 
+    private final JwtAuthFilter jwtAuthFilter;
+    public SecurityConfiguration(JwtAuthFilter jwtAuthFilter) {
+        this.jwtAuthFilter = jwtAuthFilter;
+    }
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
             .csrf(AbstractHttpConfigurer::disable)
-            .sessionManagement(session -> session.sessionCreationPolicy(STATELESS))
-            .cors(cors -> cors // Enable CORS with default settings (allows all)
-                    .configurationSource(request -> {
-                        var corsConfig = new org.springframework.web.cors.CorsConfiguration();
-                        corsConfig.setAllowedOriginPatterns(java.util.List.of("*"));
-                        corsConfig.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-                        corsConfig.setAllowedHeaders(java.util.List.of("*"));
-                        corsConfig.setAllowCredentials(true);
-                        return corsConfig;
-                    })
-            )
             .authorizeHttpRequests( auth -> auth
-                    // TODO: Re-enable strict security after implementing JWT validation filter.
-                    // For now, permit all requests to allow development with the dummy token
-                    .requestMatchers("/v1/api/**").permitAll()
-                    .anyRequest().permitAll()
-            );
+                // Allow public access to registration and login endpoints
+                .requestMatchers("v1/api/auth/**").permitAll()
+                // Also allow access to Swagger UI for testing
+                .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                // ALL other requests must be authenticated
+                .anyRequest().authenticated()
+            )
+            .sessionManagement(session -> session.sessionCreationPolicy(STATELESS))
+            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+            .cors(cors -> cors.configurationSource(request -> {
+                 var corsConfig = new org.springframework.web.cors.CorsConfiguration();
+                 corsConfig.setAllowedOriginPatterns(java.util.List.of("*"));
+                 corsConfig.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+                 corsConfig.setAllowedHeaders(java.util.List.of("*"));
+                 corsConfig.setAllowCredentials(true);
+                 return corsConfig;
+            }));
         return http.build();
     }
 
