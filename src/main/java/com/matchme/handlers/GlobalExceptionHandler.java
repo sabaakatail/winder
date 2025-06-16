@@ -4,9 +4,11 @@ import com.matchme.exceptions.ResourceNotFoundException;
 import com.matchme.exceptions.UserAlreadyExistException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
 
 import java.util.HashMap;
 import java.util.Map;
@@ -43,6 +45,18 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<Object> handleBadCredentials(BadCredentialsException ex) {
         return buildErrorResponse(ex, HttpStatus.UNAUTHORIZED); // Return 401
+    }
+
+    // Handler for permission denied errors
+    // We treat access denied error the same as a "not found"
+    // to avoid revealing the existence of a resource to unauthorized users
+    // TODO: Test it when we implemented the business logic that User A should not see User B's profile unless they're connected
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<Object> handleAccessDenied(AccessDeniedException ex) {
+        ResourceNotFoundException notFoundException = new ResourceNotFoundException(
+                "The requested resource was not found or you do not have permission to access it."
+        );
+        return buildErrorResponse(notFoundException, HttpStatus.NOT_FOUND); // Return 404
     }
 
 
