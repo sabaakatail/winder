@@ -9,6 +9,6 @@ import org.springframework.stereotype.Service;
 public class JwtService {
     // TODO: This is a STUB implementation. Will be replaced later with real JWT generation logic
     public String generateToken(Profile profile) {
-        return "dummy-jwt-token-for" + profile.getEmail();
+        return "dummy-jwt-token-for-" + profile.getEmail();
     }
 }
