@@ -1,5 +1,7 @@
 package com.matchme.controllers;
 
+import com.matchme.dto.*;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -7,10 +9,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.matchme.dto.UserAboutMeDTO;
-import com.matchme.dto.UserBioDataDTO;
-import com.matchme.dto.UserNamePictureDTO;
-import com.matchme.dto.UserPreferenceDTO;
 import com.matchme.entities.Profile;
 import com.matchme.services.ProfileService;
 
@@ -30,10 +28,10 @@ public class MeController {
 
     //which is a shortcut to /users/{id} for the authenticated user.
     @GetMapping("/")
-    public UserNamePictureDTO getCurrentUserNamePicture() {
+    public NamePictureResponseDTO getCurrentUserNamePicture() {
         Long userId = getCurrentUserId();
         Profile profile = profileService.getProfileById(userId);
-        return UserNamePictureDTO.fromProfile(profile);
+        return NamePictureResponseDTO.fromProfile(profile);
     }
 
     //AboutMe section of the authenticated user
@@ -60,28 +58,28 @@ public class MeController {
     }
 
     @PutMapping("/preferences")
-    public UserPreferenceDTO updateCurrentUserPreferences(@RequestBody UserPreferenceDTO preferences) {
+    public UserPreferenceDTO updateCurrentUserPreferences(@Valid @RequestBody UserPreferenceDTO preferences) {
         Long userId = getCurrentUserId();
         Profile profile = profileService.updateUserPreferences(userId, preferences);
         return UserPreferenceDTO.fromProfile(profile);
     }
 
     @PutMapping("/")
-    public UserNamePictureDTO updateCurrentUserNamePicture(@RequestBody UserNamePictureDTO userNamePictureDTO) {
+    public NamePictureResponseDTO updateCurrentUserNamePicture(@Valid @RequestBody UserNamePictureDTO userNamePictureDTO) {
         Long userId = getCurrentUserId();
         Profile profile = profileService.updateUserNamePicture(userId, userNamePictureDTO);
-        return UserNamePictureDTO.fromProfile(profile);
+        return NamePictureResponseDTO.fromProfile(profile);
     }
 
     @PutMapping("/bio")
-    public UserBioDataDTO updateCurrentUserBio(@RequestBody UserBioDataDTO userBioDataDTO) {
+    public UserBioDataDTO updateCurrentUserBio(@Valid @RequestBody UserBioDataDTO userBioDataDTO) {
         Long userId = getCurrentUserId();
         Profile profile = profileService.updateUserBio(userId, userBioDataDTO);
         return UserBioDataDTO.fromProfile(profile);
     }
 
     @PutMapping("/profile")
-    public UserAboutMeDTO updateCurrentUserAboutMe(@RequestBody UserAboutMeDTO userAboutMeDTO) {
+    public UserAboutMeDTO updateCurrentUserAboutMe(@Valid @RequestBody UserAboutMeDTO userAboutMeDTO) {
         Long userId = getCurrentUserId();
         Profile profile = profileService.updateUserAboutMe(userId, userAboutMeDTO);
         return UserAboutMeDTO.fromProfile(profile);

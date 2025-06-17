@@ -1,6 +1,7 @@
 package com.matchme.controllers;
 
 
+import com.matchme.dto.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,11 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 
 import com.matchme.services.ProfileService;
-import com.matchme.dto.UserAboutMeDTO;
 import com.matchme.entities.Profile;
-import com.matchme.dto.UserBioDataDTO;
-import com.matchme.dto.UserNamePictureDTO;
-import com.matchme.dto.UserPreferenceDTO;
 
 
 @RestController
@@ -39,9 +36,9 @@ public class UserController {
 
     //get Name and Picture section of a user
     @GetMapping("/{id}")
-    public UserNamePictureDTO getUserNamePicture(@PathVariable Long id) {
+    public NamePictureResponseDTO getUserNamePicture(@PathVariable Long id) {
         Profile profile = profileService.getProfileById(id);
-        return UserNamePictureDTO.fromProfile(profile);
+        return NamePictureResponseDTO.fromProfile(profile);
     }
     //get Bio Data section of a user
     @ResponseStatus(HttpStatus.OK)
