@@ -83,7 +83,7 @@ public class MeController {
     }
 
     @PutMapping("/profile")
-    public MyAboutMeDTO updateCurrentUserAboutMe(@RequestBody MyAboutMeDTO myAboutMeDTO) {
+    public MyAboutMeDTO updateCurrentUserAboutMe(@Valid @RequestBody MyAboutMeDTO myAboutMeDTO) {
         Long userId = getCurrentUserId();
         Profile profile = profileService.updateUserAboutMe(userId, myAboutMeDTO);
         return MyAboutMeDTO.fromProfile(profile);

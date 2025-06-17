@@ -4,11 +4,19 @@ import java.util.Set;
 import com.matchme.entities.Profile;
 import com.matchme.enums.*;
 
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+
 public class UserBioDataDTO {
+    @NotNull(message = "Experience level must not be null")
     private ExperienceLevel ownExperienceLevel;
+    @NotNull(message = "Pace must not be null")
     private Pace ownPace;
+    @NotNull(message = "Region must not be null")
     private Region ownRegion;
+    @NotEmpty(message = "At least one language must be selected")
     private Set<Language> ownLanguages;
+    @NotEmpty(message = "At least one hike type must be selected")
     private Set<HikeType> ownHikeTypes;
 
     public UserBioDataDTO(ExperienceLevel ownExperienceLevel, Pace ownPace, Region ownRegion, Set<Language> ownLanguages, Set<HikeType> ownHikeTypes) {
