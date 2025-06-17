@@ -43,9 +43,9 @@ public class UserController {
     //get Bio Data section of a user
     @ResponseStatus(HttpStatus.OK)
     @GetMapping("/{id}/bio")
-    public UserBioDataDTO getUserBioData(@PathVariable Long id) {
+    public BioDataResponseDTO getUserBioData(@PathVariable Long id) {
         Profile profile = profileService.getProfileById(id);
-               return UserBioDataDTO.fromProfile(profile);
+               return BioDataResponseDTO.fromProfile(profile);
     }
 
     //get User Preferences section of a user

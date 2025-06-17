@@ -43,10 +43,10 @@ public class MeController {
     }
     //BioData section of the authenticated user
     @GetMapping("/bio")
-    public UserBioDataDTO getCurrentUserBio() {
+    public BioDataResponseDTO getCurrentUserBio() {
         Long userId = getCurrentUserId();
         Profile profile = profileService.getProfileById(userId);
-        return UserBioDataDTO.fromProfile(profile);
+        return BioDataResponseDTO.fromProfile(profile);
     }
 
     // Preferences section of the authenticated user
@@ -72,10 +72,10 @@ public class MeController {
     }
 
     @PutMapping("/bio")
-    public UserBioDataDTO updateCurrentUserBio(@Valid @RequestBody UserBioDataDTO userBioDataDTO) {
+    public BioDataResponseDTO updateCurrentUserBio(@Valid @RequestBody UserBioDataDTO userBioDataDTO) {
         Long userId = getCurrentUserId();
         Profile profile = profileService.updateUserBio(userId, userBioDataDTO);
-        return UserBioDataDTO.fromProfile(profile);
+        return BioDataResponseDTO.fromProfile(profile);
     }
 
     @PutMapping("/profile")
