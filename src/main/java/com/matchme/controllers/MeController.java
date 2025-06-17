@@ -51,17 +51,17 @@ public class MeController {
 
     // Preferences section of the authenticated user
     @GetMapping("/preferences")
-    public UserPreferenceDTO getCurrentUserPreferences() {
+    public PreferenceResponseDTO getCurrentUserPreferences() {
         Long userId = getCurrentUserId();
         Profile profile = profileService.getProfileById(userId);
-        return UserPreferenceDTO.fromProfile(profile);
+        return PreferenceResponseDTO.fromProfile(profile);
     }
 
     @PutMapping("/preferences")
-    public UserPreferenceDTO updateCurrentUserPreferences(@Valid @RequestBody UserPreferenceDTO preferences) {
+    public PreferenceResponseDTO updateCurrentUserPreferences(@RequestBody UserPreferenceDTO preferences) {
         Long userId = getCurrentUserId();
         Profile profile = profileService.updateUserPreferences(userId, preferences);
-        return UserPreferenceDTO.fromProfile(profile);
+        return PreferenceResponseDTO.fromProfile(profile);
     }
 
     @PutMapping("/")

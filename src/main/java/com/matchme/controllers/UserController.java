@@ -51,9 +51,9 @@ public class UserController {
     //get User Preferences section of a user
     @ResponseStatus(HttpStatus.OK)
     @GetMapping("/{id}/preferences")
-    public UserPreferenceDTO getUserPreferences(@PathVariable Long id) {
+    public PreferenceResponseDTO getUserPreferences(@PathVariable Long id) {
         Profile profile = profileService.getProfileById(id);
-        return UserPreferenceDTO.fromProfile(profile);
+        return PreferenceResponseDTO.fromProfile(profile);
     }
 
 
