@@ -9,6 +9,13 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+<<<<<<< HEAD
+=======
+import com.matchme.dto.MyAboutMeDTO;
+import com.matchme.dto.UserBioDataDTO;
+import com.matchme.dto.UserNamePictureDTO;
+import com.matchme.dto.UserPreferenceDTO;
+>>>>>>> 66c2faa (email address in aboutme)
 import com.matchme.entities.Profile;
 import com.matchme.services.ProfileService;
 
@@ -36,10 +43,10 @@ public class MeController {
 
     //AboutMe section of the authenticated user
     @GetMapping("/profile")
-    public UserAboutMeDTO getCurrentUserAboutMe() {
+    public MyAboutMeDTO getCurrentUserAboutMe() {
         Long userId = getCurrentUserId();
         Profile profile = profileService.getProfileById(userId);
-        return UserAboutMeDTO.fromProfile(profile);
+        return MyAboutMeDTO.fromProfile(profile);
     }
     //BioData section of the authenticated user
     @GetMapping("/bio")
@@ -79,11 +86,16 @@ public class MeController {
     }
 
     @PutMapping("/profile")
+<<<<<<< HEAD
     public UserAboutMeDTO updateCurrentUserAboutMe(@Valid @RequestBody UserAboutMeDTO userAboutMeDTO) {
+=======
+    public MyAboutMeDTO updateCurrentUserAboutMe(@RequestBody MyAboutMeDTO myAboutMeDTO) {
+>>>>>>> 66c2faa (email address in aboutme)
         Long userId = getCurrentUserId();
-        Profile profile = profileService.updateUserAboutMe(userId, userAboutMeDTO);
-        return UserAboutMeDTO.fromProfile(profile);
+        Profile profile = profileService.updateUserAboutMe(userId, myAboutMeDTO);
+        return MyAboutMeDTO.fromProfile(profile);
     }
+    //TODO: disable the email field in React, so it cannot be changed by the user
 
     //Add method for password and email change
 }
