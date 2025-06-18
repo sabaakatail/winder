@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.matchme.dto.MyAboutMeDTO;
+import com.matchme.dto.MyAboutMeResponseDTO;
 import com.matchme.dto.UserBioDataDTO;
 import com.matchme.dto.UserNamePictureDTO;
 import com.matchme.dto.UserPreferenceDTO;
@@ -40,10 +40,10 @@ public class MeController {
 
     //AboutMe section of the authenticated user
     @GetMapping("/profile")
-    public MyAboutMeDTO getCurrentUserAboutMe() {
+    public MyAboutMeResponseDTO getCurrentUserAboutMe() {
         Long userId = getCurrentUserId();
         Profile profile = profileService.getProfileById(userId);
-        return MyAboutMeDTO.fromProfile(profile);
+        return MyAboutMeResponseDTO.fromProfile(profile);
     }
     //BioData section of the authenticated user
     @GetMapping("/bio")
@@ -83,12 +83,12 @@ public class MeController {
     }
 
     @PutMapping("/profile")
-    public MyAboutMeDTO updateCurrentUserAboutMe(@Valid @RequestBody MyAboutMeDTO myAboutMeDTO) {
+    public UserAboutMeResponseDTO updateCurrentUserAboutMe(@Valid @RequestBody UserAboutMeDTO userAboutMeDTO) {
         Long userId = getCurrentUserId();
-        Profile profile = profileService.updateUserAboutMe(userId, myAboutMeDTO);
-        return MyAboutMeDTO.fromProfile(profile);
+        Profile profile = profileService.updateUserAboutMe(userId, userAboutMeDTO);
+        return UserAboutMeResponseDTO.fromProfile(profile);
     }
-    //TODO: disable the email field in React, so it cannot be changed by the user
+    
 
-    //Add method for password and email change
+    //TODO: Add method for password and email change
 }

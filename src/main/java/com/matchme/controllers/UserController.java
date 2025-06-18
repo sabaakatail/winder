@@ -29,9 +29,9 @@ public class UserController {
     //get About Me section of a user
     @ResponseStatus(HttpStatus.OK)
     @GetMapping("/{id}/profile")
-    public UserAboutMeDTO getUserAboutMe(@PathVariable Long id) {
+    public UserAboutMeResponseDTO getUserAboutMe(@PathVariable Long id) {
         Profile profile = profileService.getProfileById(id);
-        return UserAboutMeDTO.fromProfile(profile);
+        return UserAboutMeResponseDTO.fromProfile(profile);
     }
 
     //get Name and Picture section of a user
