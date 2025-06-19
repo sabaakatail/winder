@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import com.matchme.entities.Profile;
 import com.matchme.enums.Gender;
 
+import jakarta.persistence.Column;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
 
@@ -15,6 +16,7 @@ public class UserAboutMeDTO {
     private LocalDate birthDate;
     @NotNull(message = "Gender must not be null")
     private Gender gender;
+    @Column(length = 1000)
     private String aboutMe;
     // DO WE need email? 
 
