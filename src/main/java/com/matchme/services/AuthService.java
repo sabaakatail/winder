@@ -1,14 +1,13 @@
 package com.matchme.services;
 
-import com.matchme.dto.LoginDTO;
-import com.matchme.dto.LoginResponseDTO;
-import com.matchme.dto.RegisterDTO;
+import com.matchme.dto.*;
 import com.matchme.entities.Profile;
 import com.matchme.exceptions.ResourceNotFoundException;
 import com.matchme.exceptions.UserAlreadyExistException;
 import com.matchme.repositories.ProfileRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -39,13 +38,9 @@ public class AuthService {
     // Delegate the profile creation to ProfileService
     public Profile register(RegisterDTO registerDto) {
         // 1. Check if email already exists
-        Optional<Profile> existingProfile = profileRepository.findByEmail(registerDto.getEmail());
-        if (existingProfile.isPresent()) {
-            throw new UserAlreadyExistException("Email already exists: " + registerDto.getEmail());
-        }
+        checkIfEmailExists(registerDto.getEmail());
         // 2. Hash the plain-text password
         String hashedPassword = passwordEncoder.encode(registerDto.getPassword());
-
         /* 3. Delegate the actual creation of the Profile entity to the ProfileService
               Pass the original DTO (for profile data) and the hashed password */
         return profileService.createProfile(registerDto, hashedPassword);
@@ -73,5 +68,40 @@ public class AuthService {
                 userProfile.getFirstName()
         );
     }
+
+    @Transactional
+    public void updateUserEmail(Long currentUserId, UpdateEmailDTO emailDTO) {
+        // Call the helper function to verify current user
+        Profile profile = verifyUser(currentUserId, emailDTO.getPassword());
+        // Check if the new email is available
+        checkIfEmailExists(emailDTO.getNewEmail());
+        profile.setEmail(emailDTO.getNewEmail());
+        profileRepository.save(profile);
+    }
+
+    @Transactional
+    public void updateUserPassword(Long currentUserId, UpdatePasswordDTO passwordDTO) {
+        Profile profile = verifyUser(currentUserId, passwordDTO.getCurrentPassword());
+        profile.setPassword(passwordEncoder.encode(passwordDTO.getNewPassword()));
+        profileRepository.save(profile);
+    }
+
+    // Helper function to get user profile and verify the password
+    private Profile verifyUser(Long userId, String password) {
+        Profile profile = profileRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
+        if (!passwordEncoder.matches(password, profile.getPassword())) {
+            throw new BadCredentialsException("Wrong password");
+        }
+        return profile;
+    }
+
+    // Helper function to check if email already exists
+    private void checkIfEmailExists(String email) {
+        profileRepository.findByEmail(email).ifPresent(profile -> {
+            throw new UserAlreadyExistException("An account with the email '" + email + "' already exists");
+        });
+    }
+
 
 }
