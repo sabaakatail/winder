@@ -1,23 +1,23 @@
-import React, { useState, useEffect } from "react";
-import "./RegisterPage.css";
+import React, { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { registerSchema } from "./schemas/registerSchema";
+import {
+  Form,
+  Input,
+  Button,
+  Select,
+  Checkbox,
+  DatePicker,
+  message as antdMessage,
+} from "antd";
+import dayjs from "dayjs";
+import "antd/dist/reset.css";
+import "./RegisterPage.css";
+
+const { Option } = Select;
 
 function RegisterPage() {
-  const [form, setForm] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    password: "",
-    birthDate: "",
-    gender: "",
-    ownExperienceLevel: "",
-    ownPace: "",
-    ownRegion: "",
-    ownLanguages: [],
-    ownHikeTypes: [],
-  });
-  const [message, setMessage] = useState("");
-  const [fieldErrors, setFieldErrors] = useState({});
   const [enums, setEnums] = useState({
     genderOptions: [],
     experienceLevels: [],
@@ -25,6 +25,31 @@ function RegisterPage() {
     regionOptions: [],
     languageOptions: [],
     hikeTypeOptions: [],
+  });
+  const [loading, setLoading] = useState(false);
+  const [emailExistsError, setEmailExistsError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+
+  const {
+    handleSubmit,
+    setValue,
+    formState: { errors },
+    watch,
+  } = useForm({
+    resolver: zodResolver(registerSchema),
+    defaultValues: {
+      firstName: "",
+      lastName: "",
+      email: "",
+      password: "",
+      birthDate: "",
+      gender: "",
+      ownExperienceLevel: "",
+      ownPace: "",
+      ownRegion: "",
+      ownLanguages: [],
+      ownHikeTypes: [],
+    },
   });
 
   useEffect(() => {
@@ -49,277 +74,200 @@ function RegisterPage() {
           hikeTypeOptions: hikes,
         });
       } catch (e) {
-        setMessage("Failed to load form options");
+        antdMessage.error("Failed to load form options");
       }
     }
     fetchEnums();
   }, []);
 
-  const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    if (type === "checkbox") {
-      setForm((prev) => ({
-        ...prev,
-        [name]: checked
-          ? [...prev[name], value]
-          : prev[name].filter((v) => v !== value),
-      }));
-    } else {
-      setForm((prev) => ({
-        ...prev,
-        [name]: value,
-      }));
-    }
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setMessage("");
-    setFieldErrors({});
-
-    // Zod validation
-    const result = registerSchema.safeParse(form);
-    if (!result.success) {
-      const errors = {};
-      result.error.errors.forEach((err) => {
-        errors[err.path[0]] = err.message;
-      });
-      setFieldErrors(errors);
-      setMessage("Please fix the highlighted errors.");
-      return;
-    }
-
+  const onSubmit = async (data) => {
+    setLoading(true);
+    setEmailExistsError("");
+    setSuccessMessage("");
     try {
       const response = await fetch("/v1/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...form,
-        }),
+        body: JSON.stringify(data),
       });
       if (response.ok) {
-        setMessage("Registration successful! You can now log in.");
+        setSuccessMessage("Registration successful! You can now log in.");
       } else if (response.status === 409) {
-        // Email already exists (UserAlreadyExistException)
         const err = await response.json();
-        setFieldErrors({ email: err.message || "Email already exists" });
-        setMessage("Please fix the highlighted errors.");
+        setEmailExistsError(err.message || "Email already exists");
       } else {
         const err = await response.json();
-        if (err.message) {
-          setMessage("Registration failed: " + err.message);
-        } else {
-          setMessage("Registration failed: Unknown error");
-        }
+        antdMessage.error(
+          "Registration failed: " + (err.message || "Unknown error")
+        );
       }
     } catch (error) {
-      setMessage("Error: " + error.message);
+      antdMessage.error("Error: " + error.message);
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <div className="register-container">
       <h2>Register</h2>
-      <form onSubmit={handleSubmit}>
-        <div className="form-group">
-          <input
-            type="text"
-            name="firstName"
+      <Form layout="vertical" onFinish={handleSubmit(onSubmit)}>
+        <Form.Item
+          label="First Name"
+          validateStatus={errors.firstName ? "error" : ""}
+          help={errors.firstName?.message}
+        >
+          <Input
+            value={watch("firstName")}
+            onChange={(e) => setValue("firstName", e.target.value)}
             placeholder="First Name"
-            value={form.firstName}
-            onChange={handleChange}
-            className="form-control"
           />
-          {fieldErrors.firstName && (
-            <div className="error-message">{fieldErrors.firstName}</div>
-          )}
-        </div>
-
-        <div className="form-group">
-          <input
-            type="text"
-            name="lastName"
+        </Form.Item>
+        <Form.Item
+          label="Last Name"
+          validateStatus={errors.lastName ? "error" : ""}
+          help={errors.lastName?.message}
+        >
+          <Input
+            value={watch("lastName")}
+            onChange={(e) => setValue("lastName", e.target.value)}
             placeholder="Last Name"
-            value={form.lastName}
-            onChange={handleChange}
-            className="form-control"
           />
-          {fieldErrors.lastName && (
-            <div className="error-message">{fieldErrors.lastName}</div>
-          )}
-        </div>
-
-        <div className="form-group">
-          <input
-            type="email"
-            name="email"
+        </Form.Item>
+        <Form.Item
+          label="Email"
+          validateStatus={errors.email || emailExistsError ? "error" : ""}
+          help={errors.email?.message || emailExistsError}
+        >
+          <Input
+            value={watch("email")}
+            onChange={(e) => setValue("email", e.target.value)}
             placeholder="Email"
-            value={form.email}
-            onChange={handleChange}
-            className="form-control"
+            type="email"
           />
-          {fieldErrors.email && (
-            <div className="error-message">{fieldErrors.email}</div>
-          )}
-        </div>
-
-        <div className="form-group">
-          <input
-            type="password"
-            name="password"
+        </Form.Item>
+        <Form.Item
+          label="Password"
+          validateStatus={errors.password ? "error" : ""}
+          help={errors.password?.message}
+        >
+          <Input.Password
+            value={watch("password")}
+            onChange={(e) => setValue("password", e.target.value)}
             placeholder="Password"
-            value={form.password}
-            onChange={handleChange}
-            className="form-control"
           />
-          {fieldErrors.password && (
-            <div className="error-message">{fieldErrors.password}</div>
-          )}
-        </div>
-
-        <div className="form-group">
-          <label className="label">Birth Date:</label>
-          <input
-            type="date"
-            name="birthDate"
-            value={form.birthDate}
-            onChange={handleChange}
-            className="form-control"
+        </Form.Item>
+        <Form.Item
+          label="Birth Date"
+          validateStatus={errors.birthDate ? "error" : ""}
+          help={errors.birthDate?.message}
+        >
+          <DatePicker
+            style={{ width: "100%" }}
+            value={watch("birthDate") ? dayjs(watch("birthDate")) : null}
+            onChange={(date, dateString) => setValue("birthDate", dateString)}
+            format="YYYY-MM-DD"
           />
-          {fieldErrors.birthDate && (
-            <div className="error-message">{fieldErrors.birthDate}</div>
-          )}
-        </div>
-
-        <div className="form-group">
-          <label className="label">Gender:</label>
-          <select
-            name="gender"
-            value={form.gender}
-            onChange={handleChange}
-            className="form-control"
+        </Form.Item>
+        <Form.Item
+          label="Gender"
+          validateStatus={errors.gender ? "error" : ""}
+          help={errors.gender?.message}
+        >
+          <Select
+            value={watch("gender")}
+            onChange={(val) => setValue("gender", val)}
+            placeholder="Select Gender"
           >
-            <option value="">Select Gender</option>
             {enums.genderOptions.map((opt) => (
-              <option key={opt} value={opt}>
+              <Option key={opt} value={opt}>
                 {opt}
-              </option>
+              </Option>
             ))}
-          </select>
-          {fieldErrors.gender && (
-            <div className="error-message">{fieldErrors.gender}</div>
-          )}
-        </div>
-
-        <div className="form-group">
-          <label className="label">Experience Level:</label>
-          <select
-            name="ownExperienceLevel"
-            value={form.ownExperienceLevel}
-            onChange={handleChange}
-            className="form-control"
+          </Select>
+        </Form.Item>
+        <Form.Item
+          label="Your experience level"
+          validateStatus={errors.ownExperienceLevel ? "error" : ""}
+          help={errors.ownExperienceLevel?.message}
+        >
+          <Select
+            value={watch("ownExperienceLevel")}
+            onChange={(val) => setValue("ownExperienceLevel", val)}
+            placeholder="Select Experience"
           >
-            <option value="">Select Experience</option>
             {enums.experienceLevels.map((opt) => (
-              <option key={opt} value={opt}>
+              <Option key={opt} value={opt}>
                 {opt}
-              </option>
+              </Option>
             ))}
-          </select>
-          {fieldErrors.ownExperienceLevel && (
-            <div className="error-message">
-              {fieldErrors.ownExperienceLevel}
-            </div>
-          )}
-        </div>
-
-        <div className="form-group">
-          <label className="label">Pace:</label>
-          <select
-            name="ownPace"
-            value={form.ownPace}
-            onChange={handleChange}
-            className="form-control"
+          </Select>
+        </Form.Item>
+        <Form.Item
+          label="Your hiking pace"
+          validateStatus={errors.ownPace ? "error" : ""}
+          help={errors.ownPace?.message}
+        >
+          <Select
+            value={watch("ownPace")}
+            onChange={(val) => setValue("ownPace", val)}
+            placeholder="Select Pace"
           >
-            <option value="">Select Pace</option>
             {enums.paceOptions.map((opt) => (
-              <option key={opt} value={opt}>
+              <Option key={opt} value={opt}>
                 {opt}
-              </option>
+              </Option>
             ))}
-          </select>
-          {fieldErrors.ownPace && (
-            <div className="error-message">{fieldErrors.ownPace}</div>
-          )}
-        </div>
-
-        <div className="form-group">
-          <label className="label">Region you are located in:</label>
-          <select
-            name="ownRegion"
-            value={form.ownRegion}
-            onChange={handleChange}
-            className="form-control"
+          </Select>
+        </Form.Item>
+        <Form.Item
+          label="Region you are located in"
+          validateStatus={errors.ownRegion ? "error" : ""}
+          help={errors.ownRegion?.message}
+        >
+          <Select
+            value={watch("ownRegion")}
+            onChange={(val) => setValue("ownRegion", val)}
+            placeholder="Select Region"
           >
-            <option value="">Select Region</option>
             {enums.regionOptions.map((opt) => (
-              <option key={opt.name} value={opt.name}>
+              <Option key={opt.name} value={opt.name}>
                 {opt.displayName}
-              </option>
+              </Option>
             ))}
-          </select>
-          {fieldErrors.ownRegion && (
-            <div className="error-message">{fieldErrors.ownRegion}</div>
-          )}
-        </div>
-
-        <div className="form-group">
-          <label className="label">Languages you speak:</label>
-          <div className="checkbox-group">
-            {enums.languageOptions.map((opt) => (
-              <label key={opt} className="checkbox-label">
-                <input
-                  type="checkbox"
-                  name="ownLanguages"
-                  value={opt}
-                  checked={form.ownLanguages.includes(opt)}
-                  onChange={handleChange}
-                />
-                {opt}
-              </label>
-            ))}
-          </div>
-          {fieldErrors.ownLanguages && (
-            <div className="error-message">{fieldErrors.ownLanguages}</div>
-          )}
-        </div>
-
-        <div className="form-group">
-          <label className="label">Hike Types:</label>
-          <div className="checkbox-group">
-            {enums.hikeTypeOptions.map((opt) => (
-              <label key={opt} className="checkbox-label">
-                <input
-                  type="checkbox"
-                  name="ownHikeTypes"
-                  value={opt}
-                  checked={form.ownHikeTypes.includes(opt)}
-                  onChange={handleChange}
-                />
-                {opt}
-              </label>
-            ))}
-          </div>
-          {fieldErrors.ownHikeTypes && (
-            <div className="error-message">{fieldErrors.ownHikeTypes}</div>
-          )}
-        </div>
-
-        <button type="submit" className="submit-button">
-          Register
-        </button>
-      </form>
-      {message && <div className="message">{message}</div>}
+          </Select>
+        </Form.Item>
+        <Form.Item
+          label="Languages you speak"
+          validateStatus={errors.ownLanguages ? "error" : ""}
+          help={errors.ownLanguages?.message}
+        >
+          <Checkbox.Group
+            options={enums.languageOptions}
+            value={watch("ownLanguages")}
+            onChange={(vals) => setValue("ownLanguages", vals)}
+          />
+        </Form.Item>
+        <Form.Item
+          label="Hike Types"
+          validateStatus={errors.ownHikeTypes ? "error" : ""}
+          help={errors.ownHikeTypes?.message}
+        >
+          <Checkbox.Group
+            options={enums.hikeTypeOptions}
+            value={watch("ownHikeTypes")}
+            onChange={(vals) => setValue("ownHikeTypes", vals)}
+          />
+        </Form.Item>
+        <Form.Item>
+          <Button type="primary" htmlType="submit" loading={loading} block>
+            Register
+          </Button>
+        </Form.Item>
+      </Form>
+      {successMessage && (
+        <div className="message" style={{ color: 'green', textAlign: 'center' }}>{successMessage}</div>
+      )}
     </div>
   );
 }

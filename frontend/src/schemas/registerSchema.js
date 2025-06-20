@@ -15,7 +15,7 @@ export const registerSchema = z.object({
       today.setHours(0,0,0,0);
       return input < today;
     },
-    { message: "Birth date must be in the past (not today)" }
+    { message: "Birth date must be in the past" }
   ),
   gender: z.string().nonempty("Gender must not be null"),
   ownExperienceLevel: z.string().nonempty("Experience level must not be null"),
