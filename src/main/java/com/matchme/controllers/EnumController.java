@@ -49,9 +49,9 @@ public class EnumController {
     }
 
     @GetMapping("/hike-type")
-    public List<String> getHikeTypes() {
+    public List<Map<String, String>> getHikeTypes() {
         return Arrays.stream(HikeType.values())
-                .map(Enum::name)
+                .map(hikeType -> Map.of("name", hikeType.name(), "displayName", hikeType.getDisplayName()))
                 .collect(Collectors.toList());
     }
 }

@@ -254,7 +254,10 @@ function RegisterPage() {
           help={errors.ownHikeTypes?.message}
         >
           <Checkbox.Group
-            options={enums.hikeTypeOptions}
+            options={Array.isArray(enums.hikeTypeOptions) ? enums.hikeTypeOptions.map(opt => ({
+              label: opt.displayName || opt.name || opt,
+              value: opt.name || opt,
+            })) : []}
             value={watch("ownHikeTypes")}
             onChange={(vals) => setValue("ownHikeTypes", vals)}
           />
