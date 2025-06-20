@@ -1,5 +1,6 @@
 package com.matchme.handlers;
 
+import com.matchme.exceptions.ProfileNotCompleteException;
 import com.matchme.exceptions.ResourceNotFoundException;
 import com.matchme.exceptions.UserAlreadyExistException;
 import org.springframework.http.HttpStatus;
@@ -59,6 +60,11 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(notFoundException, HttpStatus.NOT_FOUND); // Return 404
     }
 
+    // Handler for user's profile not completed
+    @ExceptionHandler(ProfileNotCompleteException.class)
+    public ResponseEntity<Object> handleProfileNotComplete(ProfileNotCompleteException ex) {
+        return buildErrorResponse(ex, HttpStatus.FORBIDDEN); // Return 403
+    }
 
 
 }
