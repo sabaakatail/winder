@@ -5,9 +5,9 @@ import java.time.LocalDate;
 import com.matchme.entities.Profile;
 import com.matchme.enums.Gender;
 
-import jakarta.persistence.Column;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
+import jakarta.validation.constraints.Size;
 
 public class UserAboutMeDTO {
 
@@ -16,9 +16,8 @@ public class UserAboutMeDTO {
     private LocalDate birthDate;
     @NotNull(message = "Gender must not be null")
     private Gender gender;
-    @Column(length = 1000)
+    @Size(max = 1000, message = "About me cannot be longer than 1000 characters")
     private String aboutMe;
-    // DO WE need email? 
 
     public UserAboutMeDTO(LocalDate birthDate, Gender gender, String aboutMe) {
     
