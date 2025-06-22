@@ -7,9 +7,8 @@ import com.matchme.exceptions.ResourceNotFoundException;
 import com.matchme.repositories.ProfileRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class RecommendationService {
@@ -27,9 +26,36 @@ public class RecommendationService {
             throw new ProfileNotCompleteException("Profile must be complete to see recommendations");
         }
         // 2. Get a candidate pool (location filter, exclude self/connections/dismissals)
-        // 3. Loop through candidates with calculateScore
-        // 4. sort the strong matches and return
-        return List.of();
+        List<Profile> candidatePool = getCandidatePool(user);
+        // 3. Score each candidate from the pool
+        Map<Long, Integer> scoredCandidates = new HashMap<>();
+        for (Profile candidate : candidatePool) {
+            int score = calculateScore(user, candidate);
+            if (score > 20) { // Filter out weak recommendations
+                scoredCandidates.put(candidate.getId(), score);
+            }
+        }
+        // 4. sort the strong matches and return top 10
+        return scoredCandidates.entrySet().stream()
+                .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
+                .limit(10)
+                .map(Map.Entry::getKey) // Only get ID
+                .collect(Collectors.toList());
+    }
+
+    // Helper function to handle all pre-filtering based on location and exclusions
+    private List<Profile> getCandidatePool(Profile user) {
+        // TODO: This list will also include connected and dismissed user IDs later
+        List<Long> excludedIds = List.of(user.getId()); // For now, we only exclude the user themselves
+        Region preferredRegion = user.getPreferredRegion();
+
+        if (preferredRegion != null) {
+            // Case 1: User has a specific region preference
+            return profileRepository.findCandidatesByRegion(preferredRegion, excludedIds);
+        } else {
+            // Case 2: User has no region preference
+            return profileRepository.findAllCandidates(excludedIds);
+        }
     }
 
     private static final int SINGLE_CHOICE_SCORE = 20;
