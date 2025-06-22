@@ -1,7 +1,10 @@
 package com.matchme.services;
 import java.util.HashSet;
+
 import com.matchme.exceptions.ResourceNotFoundException;
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import com.matchme.entities.Profile;
@@ -14,7 +17,8 @@ import com.matchme.dto.UserAboutMeDTO;
 
 @Service
 public class ProfileService {
-
+    // Define a logger
+    private static final Logger logger = LoggerFactory.getLogger(ProfileService.class);
     private final ProfileRepository profileRepository;
 
     // Constructor Injection (recommended)
@@ -49,8 +53,8 @@ public class ProfileService {
         // Set default values for a new profile
         newProfile.setAboutMe(null);
         newProfile.setProfilePictureUrl("URL/path/to/the/default_placeholder_image.png");
-        newProfile.setProfileCompleted(false);
-        // Save the entity
+
+        this.updateProfileCompletionStatus(newProfile);
         return profileRepository.save(newProfile);
     }
 
@@ -74,7 +78,7 @@ public class ProfileService {
         return profileRepository.save(profile);
     }
 
-    // Update user name and picture 
+    // Update username and picture
     @Transactional
     public Profile updateUserNamePicture(Long id, UserNamePictureDTO dto) {
         Profile profile = profileRepository.findById(id)
@@ -82,6 +86,7 @@ public class ProfileService {
         profile.setFirstName(dto.getFirstName());
         profile.setLastName(dto.getLastName());
         profile.setProfilePictureUrl(dto.getProfilePictureUrl());
+        this.updateProfileCompletionStatus(profile);
         return profileRepository.save(profile);
     }
 
@@ -95,6 +100,7 @@ public class ProfileService {
         profile.setOwnRegion(dto.getOwnRegion());
         profile.setOwnLanguages(dto.getOwnLanguages());
         profile.setOwnHikeTypes(dto.getOwnHikeTypes());
+        this.updateProfileCompletionStatus(profile);
         return profileRepository.save(profile);
     }
 
@@ -106,7 +112,23 @@ public class ProfileService {
         profile.setBirthDate(dto.getBirthDate());
         profile.setGender(dto.getGender());
         profile.setAboutMe(dto.getAboutMe());
+        this.updateProfileCompletionStatus(profile);
         return profileRepository.save(profile);
+    }
+
+    // A helper function to check profile completion for recommendation
+    private void updateProfileCompletionStatus(Profile profile) {
+        boolean isComplete = profile.getFirstName() != null && !profile.getFirstName().isBlank() &&
+                             profile.getLastName() != null && !profile.getLastName().isBlank() &&
+                             profile.getBirthDate() != null &&
+                             profile.getGender() != null &&
+                             profile.getOwnExperienceLevel() != null &&
+                             profile.getOwnPace() != null &&
+                             profile.getOwnRegion() != null &&
+                             profile.getOwnHikeTypes() != null && !profile.getOwnHikeTypes().isEmpty() &&
+                             profile.getOwnLanguages() != null && !profile.getOwnLanguages().isEmpty();
+        profile.setProfileCompleted(isComplete);
+        logger.info("Current profile completion status for user ID {} : {}", profile.getId(), isComplete);
     }
 }
 
