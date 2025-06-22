@@ -16,7 +16,11 @@ public interface ProfileRepository extends JpaRepository<Profile, Long>{
     Optional<Profile> findByEmail(String email);
 
     // Find candidates in a specific region, excluding the requester themselves
-    @Query("SELECT p FROM Profile p WHERE p.ownRegion = :region AND p.id != :userId")
-    List<Profile> findCandidatesByRegion(@Param("region")Region region, @Param("userId") Long userId);
+    @Query("SELECT p FROM Profile p WHERE p.ownRegion = :region AND p.profileCompleted = true AND p.id NOT IN :excludedIds")
+    List<Profile> findCandidatesByRegion(@Param("region")Region region, @Param("excludedIds") List<Long> excludedIds);
+
+    // Find all potential candidates, excluding a given list of IDs
+    @Query("SELECT p FROM Profile p WHERE p.profileCompleted = true AND p.id NOT IN :excludedIds")
+    List<Profile> findAllCandidates(@Param("excludedIds") List<Long> excludedIds);
 }
 
