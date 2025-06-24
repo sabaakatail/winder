@@ -3,9 +3,7 @@ package com.matchme.controllers;
 import com.matchme.services.RecommendationService;
 import com.matchme.utils.SecurityUtils;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -23,5 +21,12 @@ public class RecommendationController {
         Long currentUserId = SecurityUtils.getCurrentUserId();
         List<Long> Ids = recommendationService.getRecommendations(currentUserId);
         return ResponseEntity.ok(Ids);
+    }
+
+    @PostMapping("/{id}/dismiss")
+    public ResponseEntity<Void> dismissRecommendation(@PathVariable Long id) {
+        Long currentUserId = SecurityUtils.getCurrentUserId();
+        recommendationService.dismissRecommendation(currentUserId, id);
+        return ResponseEntity.ok().build();
     }
 }
