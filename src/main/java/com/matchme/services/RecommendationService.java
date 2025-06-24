@@ -1,10 +1,15 @@
 package com.matchme.services;
 
+import com.matchme.entities.Dismissal;
 import com.matchme.entities.Profile;
 import com.matchme.enums.*;
 import com.matchme.exceptions.ProfileNotCompleteException;
 import com.matchme.exceptions.ResourceNotFoundException;
+import com.matchme.repositories.DismissalRepository;
 import com.matchme.repositories.ProfileRepository;
+import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -12,10 +17,13 @@ import java.util.stream.Collectors;
 
 @Service
 public class RecommendationService {
+    private static final Logger logger = LoggerFactory.getLogger(RecommendationService.class);
     private final ProfileRepository profileRepository;
+    private final DismissalRepository dismissalRepository;
 
-    public RecommendationService(ProfileRepository profileRepository) {
+    public RecommendationService(ProfileRepository profileRepository, DismissalRepository dismissalRepository) {
         this.profileRepository = profileRepository;
+        this.dismissalRepository = dismissalRepository;
     }
 
     public List<Long> getRecommendations(Long userId) {
@@ -45,10 +53,13 @@ public class RecommendationService {
 
     // Helper function to handle all pre-filtering based on location and exclusions
     private List<Profile> getCandidatePool(Profile user) {
-        // TODO: This list will also include connected and dismissed user IDs later
-        List<Long> excludedIds = List.of(user.getId()); // For now, we only exclude the user themselves
-        Region preferredRegion = user.getPreferredRegion();
+        // TODO: This list will also include connected user IDs later
+        // Exclude dismissed user
+        List<Long> dismissedIds = dismissalRepository.findDismissedUserIdsByUserId(user.getId());
+        List<Long> excludedIds = new ArrayList<>(dismissedIds);
+        excludedIds.add(user.getId()); // Exclude self
 
+        Region preferredRegion = user.getPreferredRegion();
         if (preferredRegion != null) {
             // Case 1: User has a specific region preference
             return profileRepository.findCandidatesByRegion(preferredRegion, excludedIds);
@@ -91,5 +102,18 @@ public class RecommendationService {
             score += commonLanguages.size() * MULTI_CHOICE_SCORE;
         }
         return score;
+    }
+
+    @Transactional
+    public void dismissRecommendation(Long userId, Long dismissedUserId) {
+        Profile user = profileRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User profile not found with id: " + userId));
+        Profile dismissedUser = profileRepository.findById(dismissedUserId)
+                .orElseThrow(() -> new ResourceNotFoundException("Dismissed user not found with id: " + dismissedUserId));
+        Dismissal dismissal = new Dismissal();
+        dismissal.setUser(user);
+        dismissal.setDismissedUser(dismissedUser);
+        dismissalRepository.save(dismissal);
+        logger.info("User {} dismissed user {}", userId, dismissedUserId);
     }
 }
