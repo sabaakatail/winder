@@ -276,3 +276,7 @@ function RegisterPage() {
 }
 
 export default RegisterPage;
+
+
+//TODO:  Make/check the page responsive for different screen sizes
+//TODO: List the languages and hike types in a more user-friendly way
