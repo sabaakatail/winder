@@ -1,34 +1,29 @@
 import React, { useEffect, useState } from "react";
 import { Row, Col, Card, Spin, message } from "antd";
 import { useNavigate } from "react-router-dom";
+import { useEnums } from "./EnumsContext";
 
 function MyProfilePage() {
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState(null);
   const [about, setAbout] = useState(null);
   const [bio, setBio] = useState(null);
-  const [regionEnums, setRegionEnums] = useState([]);
-  const [hikeTypeEnums, setHikeTypeEnums] = useState([]);
   const navigate = useNavigate();
+  const { enums, loading: enumsLoading } = useEnums();
 
   useEffect(() => {
     async function fetchAll() {
       try {
         const token = localStorage.getItem("token");
         const headers = token ? { Authorization: `Bearer ${token}` } : {};
-        const [profileRes, aboutRes, bioRes, regionRes, hikeTypeRes] = await Promise.all([
-          //We don't explicitly define methods here, as GET is the default for fetch
+        const [profileRes, aboutRes, bioRes] = await Promise.all([
           fetch("/v1/api/me/", { headers }).then((r) => r.json()),
           fetch("/v1/api/me/profile", { headers }).then((r) => r.json()),
           fetch("/v1/api/me/bio", { headers }).then((r) => r.json()),
-          fetch("/v1/api/enums/region").then((r) => r.json()),
-          fetch("/v1/api/enums/hike-type").then((r) => r.json()),
         ]);
         setProfile(profileRes);
         setAbout(aboutRes);
         setBio(bioRes);
-        setRegionEnums(regionRes);
-        setHikeTypeEnums(hikeTypeRes);
       } catch (e) {
         message.error("Failed to load profile data. Please log in again.");
         navigate("/login");
@@ -39,7 +34,7 @@ function MyProfilePage() {
     fetchAll();
   }, [navigate]);
 
-  if (loading)
+  if (loading || enumsLoading)
     return <Spin style={{ display: "block", margin: "100px auto" }} />;
 
   return (
@@ -70,7 +65,7 @@ function MyProfilePage() {
               <b>Birth Date:</b> {about?.birthDate}
             </p>
             <p>
-              <b>Gender:</b> {about?.gender}
+              <b>Gender:</b> {getDisplayName(about?.gender, enums.genderOptions)}
             </p>
             <p>
               <b>Email:</b> {about?.email}
@@ -78,19 +73,19 @@ function MyProfilePage() {
           </Card>
           <Card title="Bio Data">
             <p>
-              <b>Experience Level:</b> {bio?.ownExperienceLevel}
+              <b>Experience Level:</b> {getDisplayName(bio?.ownExperienceLevel, enums.experienceLevels)}
             </p>
             <p>
-              <b>Pace:</b> {bio?.ownPace}
+              <b>Pace:</b> {getDisplayName(bio?.ownPace, enums.paceOptions)}
             </p>
             <p>
-              <b>Region:</b> {getRegionDisplayName(bio?.ownRegion, regionEnums)}
+              <b>Region:</b> {getDisplayName(bio?.ownRegion, enums.regionOptions)}
             </p>
             <p>
-              <b>Languages:</b> {bio?.ownLanguages && Array.from(bio.ownLanguages).join(", ")}
+              <b>Languages:</b> {Array.isArray(bio?.ownLanguages) ? bio.ownLanguages.map(lang => getDisplayName(lang, enums.languageOptions)).join(", ") : ""}
             </p>
             <p>
-              <b>Hike Types:</b> {getHikeTypeDisplayNames(bio?.ownHikeTypes, hikeTypeEnums)}
+              <b>Hike Types:</b> {Array.isArray(bio?.ownHikeTypes) ? bio.ownHikeTypes.map(type => getDisplayName(type, enums.hikeTypeOptions)).join(", ") : ""}
             </p>
           </Card>
         </Col>
@@ -101,16 +96,7 @@ function MyProfilePage() {
 
 export default MyProfilePage;
 
-//Helper functions for getting display names for region and hike types
-
-function getRegionDisplayName(regionName, regionEnums) {
-  return regionEnums.find((r) => r.name === regionName)?.displayName || regionName;
-}
-
-function getHikeTypeDisplayNames(hikeTypeNames, hikeTypeEnums) {
-  return Array.isArray(hikeTypeNames)
-    ? hikeTypeNames.map(
-        (name) => hikeTypeEnums.find((h) => h.name === name)?.displayName || name
-      ).join(", ")
-    : "";
+//Helper functions for getting display names for enums
+function getDisplayName(name, enumOptions) {
+  return enumOptions.find((opt) => opt.name === name)?.displayName || name || "-";
 }
