@@ -21,30 +21,30 @@ public class EnumController {
     }
 
     @GetMapping("/gender")
-    public List<String> getGenders() {
+    public List<Map<String, String>> getGenders() {
         return Arrays.stream(Gender.values())
-                .map(Enum::name)
+                .map(gender -> Map.of("name", gender.name(), "displayName", gender.getDisplayName()))
                 .collect(Collectors.toList());
     }
 
     @GetMapping("/experience-level")
-    public List<String> getExperienceLevels() {
+    public List<Map<String, String>> getExperienceLevels() {
         return Arrays.stream(ExperienceLevel.values())
-                .map(Enum::name)
+                .map(experienceLevel -> Map.of("name", experienceLevel.name(), "displayName", experienceLevel.getDisplayName()))
                 .collect(Collectors.toList());
     }
 
     @GetMapping("/pace")
-    public List<String> getPaces() {
+    public List<Map<String, String>> getPaces() {
         return Arrays.stream(Pace.values())
-                .map(Enum::name)
+                .map(pace -> Map.of("name", pace.name(), "displayName", pace.getDisplayName()))
                 .collect(Collectors.toList());
     }
 
     @GetMapping("/language")
-    public List<String> getLanguages() {
+    public List<Map<String, String>> getLanguages() {
         return Arrays.stream(Language.values())
-                .map(Enum::name)
+                .map(language -> Map.of("name", language.name(), "displayName", language.getDisplayName()))
                 .collect(Collectors.toList());
     }
 
