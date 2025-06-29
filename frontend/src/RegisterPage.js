@@ -15,6 +15,8 @@ import dayjs from "dayjs";
 import "antd/dist/reset.css";
 import "./RegisterPage.css";
 
+
+
 const { Option } = Select;
 
 function RegisterPage() {
@@ -52,33 +54,7 @@ function RegisterPage() {
     },
   });
 
-  useEffect(() => {
-    async function fetchEnums() {
-      try {
-        const [genders, exps, paces, regions, langs, hikes] = await Promise.all(
-          [
-            fetch("/v1/api/enums/gender").then((r) => r.json()),
-            fetch("/v1/api/enums/experience-level").then((r) => r.json()),
-            fetch("/v1/api/enums/pace").then((r) => r.json()),
-            fetch("/v1/api/enums/region").then((r) => r.json()),
-            fetch("/v1/api/enums/language").then((r) => r.json()),
-            fetch("/v1/api/enums/hike-type").then((r) => r.json()),
-          ]
-        );
-        setEnums({
-          genderOptions: genders,
-          experienceLevels: exps,
-          paceOptions: paces,
-          regionOptions: regions,
-          languageOptions: langs,
-          hikeTypeOptions: hikes,
-        });
-      } catch (e) {
-        antdMessage.error("Failed to load form options");
-      }
-    }
-    fetchEnums();
-  }, []);
+
 
   const onSubmit = async (data) => {
     setLoading(true);
@@ -108,6 +84,34 @@ function RegisterPage() {
     }
   };
 
+
+  useEffect(() => {
+    async function fetchEnums() {
+      try {
+        const [genders, exps, paces, regions, langs, hikes] = await Promise.all(
+          [
+            fetch("/v1/api/enums/gender").then((r) => r.json()),
+            fetch("/v1/api/enums/experience-level").then((r) => r.json()),
+            fetch("/v1/api/enums/pace").then((r) => r.json()),
+            fetch("/v1/api/enums/region").then((r) => r.json()),
+            fetch("/v1/api/enums/language").then((r) => r.json()),
+            fetch("/v1/api/enums/hike-type").then((r) => r.json()),
+          ]
+        );
+        setEnums({
+          genderOptions: genders,
+          experienceLevels: exps,
+          paceOptions: paces,
+          regionOptions: regions,
+          languageOptions: langs,
+          hikeTypeOptions: hikes,
+        });
+      } catch (e) {
+        antdMessage.error("Failed to load form options");
+      }
+    }
+    fetchEnums();
+  }, []);
   return (
     <div className="register-container">
       <h2>Register</h2>
@@ -180,8 +184,8 @@ function RegisterPage() {
             placeholder="Select Gender"
           >
             {enums.genderOptions.map((opt) => (
-              <Option key={opt} value={opt}>
-                {opt}
+              <Option key={opt.name} value={opt.name}>
+                {opt.displayName}
               </Option>
             ))}
           </Select>
@@ -197,8 +201,8 @@ function RegisterPage() {
             placeholder="Select Experience"
           >
             {enums.experienceLevels.map((opt) => (
-              <Option key={opt} value={opt}>
-                {opt}
+              <Option key={opt.name} value={opt.name}>
+                {opt.displayName}
               </Option>
             ))}
           </Select>
@@ -214,8 +218,8 @@ function RegisterPage() {
             placeholder="Select Pace"
           >
             {enums.paceOptions.map((opt) => (
-              <Option key={opt} value={opt}>
-                {opt}
+              <Option key={opt.name} value={opt.name}>
+                {opt.displayName}
               </Option>
             ))}
           </Select>
@@ -243,7 +247,10 @@ function RegisterPage() {
           help={errors.ownLanguages?.message}
         >
           <Checkbox.Group
-            options={enums.languageOptions}
+            options={enums.languageOptions.map((opt) => ({
+              label: opt.displayName,
+              value: opt.name,
+            }))}
             value={watch("ownLanguages")}
             onChange={(vals) => setValue("ownLanguages", vals)}
           />
@@ -254,10 +261,14 @@ function RegisterPage() {
           help={errors.ownHikeTypes?.message}
         >
           <Checkbox.Group
-            options={Array.isArray(enums.hikeTypeOptions) ? enums.hikeTypeOptions.map(opt => ({
-              label: opt.displayName || opt.name || opt,
-              value: opt.name || opt,
-            })) : []}
+            options={
+              Array.isArray(enums.hikeTypeOptions)
+                ? enums.hikeTypeOptions.map((opt) => ({
+                    label: opt.displayName,
+                    value: opt.name,
+                  }))
+                : []
+            }
             value={watch("ownHikeTypes")}
             onChange={(vals) => setValue("ownHikeTypes", vals)}
           />
@@ -269,14 +280,18 @@ function RegisterPage() {
         </Form.Item>
       </Form>
       {successMessage && (
-        <div className="message" style={{ color: 'green', textAlign: 'center' }}>{successMessage}</div>
+        <div
+          className="message"
+          style={{ color: "green", textAlign: "center" }}
+        >
+          {successMessage}
+        </div>
       )}
     </div>
   );
 }
 
 export default RegisterPage;
-
 
 //TODO:  Make/check the page responsive for different screen sizes
 //TODO: List the languages and hike types in a more user-friendly way
