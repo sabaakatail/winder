@@ -2,6 +2,17 @@ import React, { useEffect, useState } from "react";
 import { Row, Col, Card, Spin, message, Modal, Button, Form, Select, Checkbox } from "antd";
 import { useNavigate } from "react-router-dom";
 import { useEnums } from "./EnumsContext";
+import { bioSchema } from "./schemas/bioSchema";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+
+const bioErrorMessages = {
+  ownExperienceLevel: bioSchema.shape.ownExperienceLevel._def.message,
+  ownPace: bioSchema.shape.ownPace._def.message,
+  ownRegion: bioSchema.shape.ownRegion._def.message,
+  ownLanguages: bioSchema.shape.ownLanguages._def.message,
+  ownHikeTypes: bioSchema.shape.ownHikeTypes._def.message,
+};
 
 function MyProfilePage() {
   const [loading, setLoading] = useState(true);
@@ -10,6 +21,22 @@ function MyProfilePage() {
   const [bio, setBio] = useState(null);
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [form] = Form.useForm();
+  const {
+    handleSubmit: handleBioSubmit,
+    formState: { errors: bioErrors },
+    watch,
+    setValue,
+    reset: resetBioForm,
+  } = useForm({
+    resolver: zodResolver(bioSchema),
+    defaultValues: {
+      ownExperienceLevel: bio?.ownExperienceLevel || "",
+      ownPace: bio?.ownPace || "",
+      ownRegion: bio?.ownRegion || "",
+      ownLanguages: bio?.ownLanguages || [],
+      ownHikeTypes: bio?.ownHikeTypes || [],
+    },
+  });
   const navigate = useNavigate();
   const { enums, loading: enumsLoading } = useEnums();
 
@@ -38,10 +65,10 @@ function MyProfilePage() {
 
   // Handler to open modal and prefill form
   const openEditModal = () => {
-    form.setFieldsValue({
-      ownExperienceLevel: bio?.ownExperienceLevel || undefined,
-      ownPace: bio?.ownPace || undefined,
-      ownRegion: bio?.ownRegion || undefined,
+    resetBioForm({
+      ownExperienceLevel: bio?.ownExperienceLevel || "",
+      ownPace: bio?.ownPace || "",
+      ownRegion: bio?.ownRegion || "",
       ownLanguages: bio?.ownLanguages || [],
       ownHikeTypes: bio?.ownHikeTypes || [],
     });
@@ -49,7 +76,7 @@ function MyProfilePage() {
   };
 
   // Handler for form submit
-  const handleEditSubmit = async (values) => {
+  const handleEditSubmit = handleBioSubmit(async (values) => {
     setLoading(true);
     try {
       const token = localStorage.getItem("token");
@@ -72,7 +99,7 @@ function MyProfilePage() {
     } finally {
       setLoading(false);
     }
-  };
+  });
 
   if (loading || enumsLoading)
     return <Spin style={{ display: "block", margin: "100px auto" }} />;
@@ -136,19 +163,19 @@ function MyProfilePage() {
             destroyOnClose
           >
             <Form
-              form={form}
               layout="vertical"
-              initialValues={{
-                ownExperienceLevel: bio?.ownExperienceLevel,
-                ownPace: bio?.ownPace,
-                ownRegion: bio?.ownRegion,
-                ownLanguages: bio?.ownLanguages,
-                ownHikeTypes: bio?.ownHikeTypes,
-              }}
               onFinish={handleEditSubmit}
             >
-              <Form.Item name="ownExperienceLevel" label="Experience Level">
-                <Select placeholder="Select Experience Level">
+              <Form.Item
+                label="Experience Level"
+                validateStatus={bioErrors.ownExperienceLevel ? "error" : ""}
+                help={bioErrors.ownExperienceLevel?.message || ""}
+              >
+                <Select
+                  value={watch("ownExperienceLevel")}
+                  onChange={(val) => setValue("ownExperienceLevel", val)}
+                  placeholder="Select Experience Level"
+                >
                   {enums.experienceLevels.map((opt) => (
                     <Select.Option key={opt.name} value={opt.name}>
                       {opt.displayName}
@@ -156,8 +183,16 @@ function MyProfilePage() {
                   ))}
                 </Select>
               </Form.Item>
-              <Form.Item name="ownPace" label="Pace">
-                <Select placeholder="Select Pace">
+              <Form.Item
+                label="Pace"
+                validateStatus={bioErrors.ownPace ? "error" : ""}
+                help={bioErrors.ownPace?.message || ""}
+              >
+                <Select
+                  value={watch("ownPace")}
+                  onChange={(val) => setValue("ownPace", val)}
+                  placeholder="Select Pace"
+                >
                   {enums.paceOptions.map((opt) => (
                     <Select.Option key={opt.name} value={opt.name}>
                       {opt.displayName}
@@ -165,8 +200,16 @@ function MyProfilePage() {
                   ))}
                 </Select>
               </Form.Item>
-              <Form.Item name="ownRegion" label="Region">
-                <Select placeholder="Select Region">
+              <Form.Item
+                label="Region"
+                validateStatus={bioErrors.ownRegion ? "error" : ""}
+                help={bioErrors.ownRegion?.message || ""}
+              >
+                <Select
+                  value={watch("ownRegion")}
+                  onChange={(val) => setValue("ownRegion", val)}
+                  placeholder="Select Region"
+                >
                   {enums.regionOptions.map((opt) => (
                     <Select.Option key={opt.name} value={opt.name}>
                       {opt.displayName}
@@ -174,20 +217,32 @@ function MyProfilePage() {
                   ))}
                 </Select>
               </Form.Item>
-              <Form.Item name="ownLanguages" label="Languages">
+              <Form.Item
+                label="Languages"
+                validateStatus={bioErrors.ownLanguages ? "error" : ""}
+                help={bioErrors.ownLanguages?.message || ""}
+              >
                 <Checkbox.Group
                   options={enums.languageOptions.map((opt) => ({
                     label: opt.displayName,
                     value: opt.name,
                   }))}
+                  value={watch("ownLanguages")}
+                  onChange={(vals) => setValue("ownLanguages", vals)}
                 />
               </Form.Item>
-              <Form.Item name="ownHikeTypes" label="Hike Types">
+              <Form.Item
+                label="Hike Types"
+                validateStatus={bioErrors.ownHikeTypes ? "error" : ""}
+                help={bioErrors.ownHikeTypes?.message || ""}
+              >
                 <Checkbox.Group
                   options={enums.hikeTypeOptions.map((opt) => ({
                     label: opt.displayName,
                     value: opt.name,
                   }))}
+                  value={watch("ownHikeTypes")}
+                  onChange={(vals) => setValue("ownHikeTypes", vals)}
                 />
               </Form.Item>
               <Form.Item>
@@ -209,3 +264,6 @@ export default MyProfilePage;
 function getDisplayName(name, enumOptions) {
   return enumOptions.find((opt) => opt.name === name)?.displayName || name || "-";
 }
+
+//TODO: Implement validation when a client makes a put request
+//TODO: Password and Email change functionality
