@@ -53,4 +53,14 @@ public class FileStorageService {
             throw new RuntimeException("Failed to store file " + originalFilename + ". Please try again!", ex);
         }
     }
+
+    public void deleteFile(String urlPath) {
+        try {
+            String filename = Paths.get(urlPath).getFileName().toString();
+            Path filePath = this.fileStorageLocation.resolve(filename);
+            Files.deleteIfExists(filePath);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to delete file " + urlPath + ". Please try again!");
+        }
+    }
 }
