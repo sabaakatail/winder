@@ -121,4 +121,12 @@ public class MeController {
         String pictureUrl = profileService.updateProfilePicture(userId, file);
         return ResponseEntity.ok(Map.of("url", pictureUrl));
     }
+
+    @DeleteMapping("/profile-picture")
+    public ResponseEntity<?> deleteProfilePicture() {
+        Long userId = getCurrentUserId();
+        profileService.deleteProfilePicture(userId);
+        return ResponseEntity.ok().body("Profile picture deleted");
+    }
+
 }
