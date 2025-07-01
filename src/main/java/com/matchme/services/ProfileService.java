@@ -14,16 +14,19 @@ import com.matchme.dto.UserPreferenceDTO;
 import com.matchme.dto.UserBioDataDTO;
 import com.matchme.dto.UserNamePictureDTO;
 import com.matchme.dto.UserAboutMeDTO;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class ProfileService {
     // Define a logger
     private static final Logger logger = LoggerFactory.getLogger(ProfileService.class);
     private final ProfileRepository profileRepository;
+    private final FileStorageService fileStorageService;
 
     // Constructor Injection (recommended)
-    public ProfileService(ProfileRepository profileRepository){
+    public ProfileService(ProfileRepository profileRepository, FileStorageService fileStorageService){
         this.profileRepository = profileRepository;
+        this.fileStorageService = fileStorageService;
     }
 
     // Create new Profile entity
@@ -129,6 +132,19 @@ public class ProfileService {
                              profile.getOwnLanguages() != null && !profile.getOwnLanguages().isEmpty();
         profile.setProfileCompleted(isComplete);
         logger.info("Current profile completion status for user ID {} : {}", profile.getId(), isComplete);
+    }
+
+    // Update user's profile picture
+    @Transactional
+    public String updateProfilePicture(Long id, MultipartFile profilePicture) {
+        // Save the new picture to the filesystem and get its URL
+        String pictureUrl = fileStorageService.storeFile(profilePicture);
+        Profile profile = getProfileById(id);
+        profile.setProfilePictureUrl(pictureUrl);
+        profileRepository.save(profile);
+        logger.info("User {} uploaded a new profile picture. URL: {}", id, pictureUrl);
+        // Give the frontend instant access to the image path
+        return pictureUrl;
     }
 }
 
