@@ -18,6 +18,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class ProfileService {
+    // Define the default URL as a constant for easy maintenance
+    private static final String DEFAULT_PROFILE_PICTURE_URL = "URL/path/to/the/default_placeholder_image.png";
+
     // Define a logger
     private static final Logger logger = LoggerFactory.getLogger(ProfileService.class);
     private final ProfileRepository profileRepository;
@@ -55,7 +58,7 @@ public class ProfileService {
         newProfile.setPreferredLanguages(new HashSet<>());
         // Set default values for a new profile
         newProfile.setAboutMe(null);
-        newProfile.setProfilePictureUrl("URL/path/to/the/default_placeholder_image.png");
+        newProfile.setProfilePictureUrl(DEFAULT_PROFILE_PICTURE_URL);
 
         this.updateProfileCompletionStatus(newProfile);
         return profileRepository.save(newProfile);
@@ -145,6 +148,23 @@ public class ProfileService {
         logger.info("User {} uploaded a new profile picture. URL: {}", id, pictureUrl);
         // Give the frontend instant access to the image path
         return pictureUrl;
+    }
+
+    // Delete user's profile picture and revert it back to the default placeholder image
+    @Transactional
+    public void deleteProfilePicture(Long id) {
+        Profile profile = getProfileById(id);
+        String pictureUrl = profile.getProfilePictureUrl();
+
+        // Check if the current URL is not null AND not the default picture
+        if (pictureUrl != null && !pictureUrl.equals(DEFAULT_PROFILE_PICTURE_URL)) {
+            fileStorageService.deleteFile(pictureUrl); // Remove from disk
+            logger.info("User {} deleted their profile picture", id);
+        }
+        // Revert the URL back to the default placeholder
+        profile.setProfilePictureUrl(DEFAULT_PROFILE_PICTURE_URL);
+        profileRepository.save(profile);
+        logger.info("User {} reset profile picture to default", id);
     }
 }
 
