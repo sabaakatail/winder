@@ -3,13 +3,8 @@ package com.matchme.controllers;
 import com.matchme.dto.*;
 import com.matchme.services.AuthService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import com.matchme.dto.MyAboutMeResponseDTO;
 import com.matchme.dto.UserBioDataDTO;
@@ -17,6 +12,9 @@ import com.matchme.dto.UserNamePictureDTO;
 import com.matchme.dto.UserPreferenceDTO;
 import com.matchme.entities.Profile;
 import com.matchme.services.ProfileService;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.Map;
 
 import static com.matchme.utils.SecurityUtils.getCurrentUserId;
 
@@ -24,14 +22,13 @@ import static com.matchme.utils.SecurityUtils.getCurrentUserId;
 @RequestMapping("/v1/api/me")
 public class MeController {
     
-    @Autowired
-    private ProfileService profileService;
-    @Autowired
-    private AuthService authService;
+    private final ProfileService profileService;
+    private final AuthService authService;
 
 
-    public MeController() {
-        // Default constructor
+    public MeController(ProfileService profileService, AuthService authService) {
+        this.profileService = profileService;
+        this.authService = authService;
     }
 
     //which is a shortcut to /users/{id} for the authenticated user.
@@ -112,4 +109,16 @@ public class MeController {
     //  2. Clear the user state
     //  3. Redirect the user to login again
     //  4. Display a success message explaining why they were logged out
+
+    @PutMapping("/profile-picture")
+    // <?> signifies the response body can be of any type
+    public ResponseEntity<?> uploadProfilePicture(@RequestParam("file") MultipartFile file) {
+        // Check if the uploaded file is empty
+        if (file.isEmpty()) {
+            return ResponseEntity.badRequest().body("Please select a file to upload");
+        }
+        Long userId = getCurrentUserId();
+        String pictureUrl = profileService.updateProfilePicture(userId, file);
+        return ResponseEntity.ok(Map.of("url", pictureUrl));
+    }
 }
