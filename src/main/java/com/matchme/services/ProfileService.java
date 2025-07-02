@@ -19,7 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Service
 public class ProfileService {
     // Define the default URL as a constant for easy maintenance
-    private static final String DEFAULT_PROFILE_PICTURE_URL = "URL/path/to/the/default_placeholder_image.png";
+    private static final String DEFAULT_PROFILE_PICTURE_URL = "/images/default-avatar.png";
 
     // Define a logger
     private static final Logger logger = LoggerFactory.getLogger(ProfileService.class);
