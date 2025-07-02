@@ -1,5 +1,6 @@
 package com.matchme.handlers;
 
+import com.matchme.exceptions.ConnectionAlreadyExistsException;
 import com.matchme.exceptions.ProfileNotCompleteException;
 import com.matchme.exceptions.ResourceNotFoundException;
 import com.matchme.exceptions.UserAlreadyExistException;
@@ -66,5 +67,10 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(ex, HttpStatus.FORBIDDEN); // Return 403
     }
 
+    // Handler for connection already exist
+    @ExceptionHandler(ConnectionAlreadyExistsException.class)
+    public ResponseEntity<Object> handleConnectionAlreadyExists(ConnectionAlreadyExistsException ex) {
+        return buildErrorResponse(ex, HttpStatus.CONFLICT); // Return 409
+    }
 
 }
