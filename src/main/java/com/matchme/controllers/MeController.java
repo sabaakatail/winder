@@ -2,7 +2,9 @@ package com.matchme.controllers;
 
 import com.matchme.dto.*;
 import com.matchme.services.AuthService;
+import io.swagger.v3.oas.annotations.Parameter;
 import jakarta.validation.Valid;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -110,9 +112,10 @@ public class MeController {
     //  3. Redirect the user to login again
     //  4. Display a success message explaining why they were logged out
 
-    @PutMapping("/profile-picture")
+    @PutMapping(value = "/profile-picture", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     // <?> signifies the response body can be of any type
-    public ResponseEntity<?> uploadProfilePicture(@RequestParam("file") MultipartFile file) {
+    public ResponseEntity<?> uploadProfilePicture(@Parameter(description = "Image file", required = true)
+                                                      @RequestPart("file") MultipartFile file) {
         // Check if the uploaded file is empty
         if (file.isEmpty()) {
             return ResponseEntity.badRequest().body("Please select a file to upload");
