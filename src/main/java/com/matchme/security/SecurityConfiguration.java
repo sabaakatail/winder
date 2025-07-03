@@ -32,6 +32,7 @@ public class SecurityConfiguration {
             .csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests( auth -> auth
                 .requestMatchers("/images/**").permitAll()
+                .requestMatchers("/uploads/**").permitAll()
                 // Allow public access to registration and login endpoints
                 .requestMatchers("/v1/api/auth/**").permitAll()
                 // Also allow access to Swagger UI for testing
