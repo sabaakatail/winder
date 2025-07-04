@@ -4,6 +4,7 @@ import com.matchme.entities.Connection;
 import com.matchme.entities.Profile;
 import com.matchme.enums.ConnectionStatus;
 import com.matchme.exceptions.ConnectionAlreadyExistsException;
+import com.matchme.exceptions.InvalidRequestException;
 import com.matchme.exceptions.ResourceNotFoundException;
 import com.matchme.repositories.ConnectionRepository;
 import com.matchme.repositories.ProfileRepository;
@@ -43,6 +44,21 @@ public class ConnectionService {
         connection.setStatus(ConnectionStatus.PENDING);
 
         logger.info("User {} requested connection with user {}", requesterId, recipientId);
+        return connectionRepository.save(connection);
+    }
+
+    @Transactional
+    public Connection acceptConnection(Long connectionId, Long recipientId) {
+        // Find the connection request
+        Connection connection = connectionRepository.findByIdAndRecipient_Id(connectionId, recipientId)
+                .orElseThrow(() -> new ResourceNotFoundException("Connection not found with ID: " + connectionId));
+        // Validate the current status, only accept a PENDING request
+        if (connection.getStatus() != ConnectionStatus.PENDING) {
+            throw new InvalidRequestException("This connection request is not PENDING, cannot be accepted" );
+        }
+        connection.setStatus(ConnectionStatus.ACCEPTED);
+
+        logger.info("User {} accepted connection with user {}", recipientId, connection.getRequester().getId());
         return connectionRepository.save(connection);
     }
 
