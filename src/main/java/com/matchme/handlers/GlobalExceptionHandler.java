@@ -1,9 +1,6 @@
 package com.matchme.handlers;
 
-import com.matchme.exceptions.ConnectionAlreadyExistsException;
-import com.matchme.exceptions.ProfileNotCompleteException;
-import com.matchme.exceptions.ResourceNotFoundException;
-import com.matchme.exceptions.UserAlreadyExistException;
+import com.matchme.exceptions.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -71,6 +68,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ConnectionAlreadyExistsException.class)
     public ResponseEntity<Object> handleConnectionAlreadyExists(ConnectionAlreadyExistsException ex) {
         return buildErrorResponse(ex, HttpStatus.CONFLICT); // Return 409
+    }
+
+    @ExceptionHandler(InvalidRequestException.class)
+    public ResponseEntity<Object> handleInvalidRequest(InvalidRequestException ex) {
+        return buildErrorResponse(ex, HttpStatus.BAD_REQUEST); // Return 400
     }
 
 }
