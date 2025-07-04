@@ -28,4 +28,12 @@ public class ConnectionController {
         ConnectionResponseDTO response = ConnectionResponseDTO.fromEntity(connection);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
+
+    @PutMapping("/{id}/accept")
+    public ResponseEntity<ConnectionResponseDTO> acceptConnection(@PathVariable Long id) {
+        Long recipientId = getCurrentUserId();
+        Connection connection = connectionService.acceptConnection(id, recipientId);
+        ConnectionResponseDTO response = ConnectionResponseDTO.fromEntity(connection);
+        return ResponseEntity.ok(response);
+    }
 }
