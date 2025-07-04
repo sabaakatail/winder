@@ -1,0 +1,31 @@
+package com.matchme.controllers;
+
+import com.matchme.dto.ConnectionRequestDTO;
+import com.matchme.dto.ConnectionResponseDTO;
+import com.matchme.entities.Connection;
+import com.matchme.services.ConnectionService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import static com.matchme.utils.SecurityUtils.getCurrentUserId;
+
+@RestController
+@RequestMapping("/v1/api/connections")
+public class ConnectionController {
+
+    private final ConnectionService connectionService;
+
+    public ConnectionController(ConnectionService connectionService) {
+        this.connectionService = connectionService;
+    }
+
+    @PostMapping
+    public ResponseEntity<ConnectionResponseDTO> requestConnection(@Valid @RequestBody ConnectionRequestDTO request) {
+        Long requesterId = getCurrentUserId();
+        Connection connection = connectionService.requestConnection(requesterId, request.getRecipientId());
+        ConnectionResponseDTO response = ConnectionResponseDTO.fromEntity(connection);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+}
