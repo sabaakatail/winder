@@ -44,7 +44,6 @@ function MyProfilePage() {
   const [newEmail, setNewEmail] = useState("");
   const [emailError, setEmailError] = useState("");
   const [emailPassword, setEmailPassword] = useState("");
-  const [emailSuccess, setEmailSuccess] = useState("");
 
   const navigate = useNavigate();
   const { enums, loading: enumsLoading } = useEnums();
@@ -185,7 +184,6 @@ function MyProfilePage() {
   // Handler for email change (with zod validation)
   const handleEmailChange = async () => {
     setEmailError({});
-    setEmailSuccess("");
     // Use zod for validation
     const result = emailChangeSchema.safeParse({ newEmail, password: emailPassword });
     if (!result.success) {
@@ -207,17 +205,21 @@ function MyProfilePage() {
       });
       if (!response.ok) throw new Error("Failed to update email");
       setAbout(prev => ({ ...prev, email: newEmail }));
-      setEmailModalVisible(false);
-      setNewEmail("");
-      setEmailPassword("");
-      setEmailSuccess("Email updated successfully.");
-      setTimeout(() => setEmailSuccess("") , 10000);
+      // Log out user and clear JWT/user state after email change
+      localStorage.removeItem("token");
+      // If you store user info in localStorage/sessionStorage, clear it here as well
+      localStorage.removeItem("user");
+      sessionStorage.clear();
+      // Optionally clear any global state (e.g., Redux, Context) here
+      navigate("/login", { replace: true, state: { message: "Your email was updated. Please log in with your new email address." } });
     } catch (e) {
       setEmailError({ general: "Failed to update email. Please try again." });
     } finally {
       setLoading(false);
     }
   };
+  // TODO: Show clear message if password is incorrect
+  //TODO: Show clear message if email already exists
 
   if (loading || enumsLoading)
     return <Spin style={{ display: "block", margin: "100px auto" }} />;
@@ -228,9 +230,6 @@ function MyProfilePage() {
         <Col xs={24} md={8}>
           <ProfilePictureCard profile={profile} />
           <div style={{ textAlign: "center", marginTop: 16 }}>
-            {emailSuccess && (
-              <div style={{ color: 'green', marginBottom: 8, textAlign: 'center' }}>{emailSuccess}</div>
-            )}
             <Button type="default" style={{ marginRight: 8 }} onClick={() => setEmailModalVisible(true)}>
               Change Email
             </Button>
@@ -388,7 +387,7 @@ function MyProfilePage() {
             open={emailModalVisible}
             onCancel={() => { setEmailModalVisible(false); setNewEmail(""); setEmailError({}); setEmailPassword(""); }}
             footer={null}
-            destroyOnClose
+            destroyOnHidden
           >
             <Form layout="vertical" onFinish={handleEmailChange}>
               <Form.Item label="Current Email">
@@ -407,7 +406,7 @@ function MyProfilePage() {
                 />
               </Form.Item>
               <Form.Item
-                label="Password"
+                label="Existing Password For Confirmation"
                 validateStatus={emailError.password ? "error" : ""}
                 help={emailError.password || ""}
               >
@@ -425,6 +424,9 @@ function MyProfilePage() {
                   Update Email
                 </Button>
               </Form.Item>
+              <div style={{ color: '#555', marginTop: 8, textAlign: 'center', fontSize: 13 }}>
+                Upon successful update of email, you will be logged out. You should then log back in with your new email address.
+              </div>
             </Form>
           </Modal>
         </Col>
