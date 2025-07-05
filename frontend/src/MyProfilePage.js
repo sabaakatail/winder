@@ -52,26 +52,28 @@ function MyProfilePage() {
   const navigate = useNavigate();
   const { enums, loading: enumsLoading } = useEnums();
 
-  useEffect(() => {
-    async function fetchAll() {
-      try {
-        const token = localStorage.getItem("token");
-        const headers = token ? { Authorization: `Bearer ${token}` } : {};
-        const [profileRes, aboutRes, bioRes] = await Promise.all([
-          fetch("/v1/api/me/", { headers }).then((r) => r.json()),
-          fetch("/v1/api/me/profile", { headers }).then((r) => r.json()),
-          fetch("/v1/api/me/bio", { headers }).then((r) => r.json()),
-        ]);
-        setProfile(profileRes);
-        setAbout(aboutRes);
-        setBio(bioRes);
-      } catch (e) {
-        message.error("Failed to load profile data. Please log in again.");
-        navigate("/login");
-      } finally {
-        setLoading(false);
-      }
+  // Move fetchAll outside useEffect so it can be called elsewhere
+  const fetchAll = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      const [profileRes, aboutRes, bioRes] = await Promise.all([
+        fetch("/v1/api/me/", { headers }).then((r) => r.json()),
+        fetch("/v1/api/me/profile", { headers }).then((r) => r.json()),
+        fetch("/v1/api/me/bio", { headers }).then((r) => r.json()),
+      ]);
+      setProfile(profileRes);
+      setAbout(aboutRes);
+      setBio(bioRes);
+    } catch (e) {
+      message.error("Failed to load profile data. Please log in again.");
+      navigate("/login");
+    } finally {
+      setLoading(false);
     }
+  };
+
+  useEffect(() => {
     fetchAll();
   }, [navigate]);
 
@@ -263,6 +265,33 @@ function MyProfilePage() {
     }
   };
 
+  // Handler for uploading profile picture
+  const handleProfilePictureUpload = async (file) => {
+    setLoading(true);
+    try {
+      const token = localStorage.getItem("token");
+      const formData = new FormData();
+      formData.append("file", file);
+      const response = await fetch("/v1/api/me/profile-picture", {
+        method: "PUT",
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: formData,
+      });
+      if (!response.ok) {
+        throw new Error("Failed to upload profile picture");
+      }
+      message.success("Profile picture updated!");
+      // Refresh profile data
+      await fetchAll();
+    } catch (e) {
+      message.error("Failed to upload profile picture. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   if (loading || enumsLoading)
     return <Spin style={{ display: "block", margin: "100px auto" }} />;
 
@@ -272,10 +301,28 @@ function MyProfilePage() {
         <Col xs={24} md={8}>
           <ProfilePictureCard profile={profile} />
           <div style={{ textAlign: "center", marginTop: 16 }}>
-            <Button type="default" style={{ marginRight: 8 }} onClick={() => setEmailModalVisible(true)}>
+            <Button
+              type="default"
+              style={{ marginBottom: 8, width: "100%" }}
+              onClick={() => document.getElementById("profile-picture-upload-input").click()}
+            >
+              Upload New Picture
+            </Button>
+            <input
+              id="profile-picture-upload-input"
+              type="file"
+              accept="image/*"
+              style={{ display: "none" }}
+              onChange={e => {
+                const file = e.target.files[0];
+                if (file) handleProfilePictureUpload(file);
+                e.target.value = null;
+              }}
+            />
+            <Button type="default" style={{ marginRight: 8, marginTop: 8 }} onClick={() => setEmailModalVisible(true)}>
               Change Email
             </Button>
-            <Button type="default" onClick={() => setPasswordModalVisible(true)}>
+            <Button type="default" style={{ marginTop: 8 }} onClick={() => setPasswordModalVisible(true)}>
               Change Password
             </Button>
           </div>
