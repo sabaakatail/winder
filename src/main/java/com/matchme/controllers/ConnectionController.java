@@ -9,6 +9,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 import static com.matchme.utils.SecurityUtils.getCurrentUserId;
 
 @RestController
@@ -19,6 +21,13 @@ public class ConnectionController {
 
     public ConnectionController(ConnectionService connectionService) {
         this.connectionService = connectionService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Long>> getAllConnections() {
+        Long userId = getCurrentUserId();
+        List<Long> connections = connectionService.getConnections(userId);
+        return ResponseEntity.ok(connections);
     }
 
     @PostMapping
