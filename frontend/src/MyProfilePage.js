@@ -6,14 +6,10 @@ import { bioSchema } from "./schemas/bioSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import dayjs from "dayjs";
+import ProfilePictureCard from "./components/Profile/ProfilePictureCard";
+import AboutMeCard from "./components/Profile/AboutMeCard";
+import BioDataCard from "./components/Profile/BioDataCard";
 
-const bioErrorMessages = {
-  ownExperienceLevel: bioSchema.shape.ownExperienceLevel._def.message,
-  ownPace: bioSchema.shape.ownPace._def.message,
-  ownRegion: bioSchema.shape.ownRegion._def.message,
-  ownLanguages: bioSchema.shape.ownLanguages._def.message,
-  ownHikeTypes: bioSchema.shape.ownHikeTypes._def.message,
-};
 
 function MyProfilePage() {
   const [loading, setLoading] = useState(true);
@@ -22,7 +18,6 @@ function MyProfilePage() {
   const [bio, setBio] = useState(null);
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [editAboutModalVisible, setEditAboutModalVisible] = useState(false);
-  const [form] = Form.useForm();
   const {
     handleSubmit: handleBioSubmit,
     formState: { errors: bioErrors },
@@ -40,7 +35,6 @@ function MyProfilePage() {
     },
   });
 
-  // Remove react-hook-form and zod for About Me form
   const [aboutMeValue, setAboutMeValue] = useState("");
   const [birthDateValue, setBirthDateValue] = useState(null);
   const [genderValue, setGenderValue] = useState("");
@@ -183,53 +177,11 @@ function MyProfilePage() {
     <div style={{ maxWidth: 900, margin: "0 auto", padding: 24 }}>
       <Row gutter={[24, 24]}>
         <Col xs={24} md={8}>
-          <Card title="Profile Picture & Name">
-            <div style={{ textAlign: "center" }}>
-              {profile?.profilePictureUrl && (
-                <img
-                  src={profile.profilePictureUrl}
-                  alt="Profile"
-                  style={{ width: 120, borderRadius: "50%", marginBottom: 16 }}
-                />
-              )}
-              <h3>
-                {profile ? `${profile.firstName} ${profile.lastName}` : "-"}
-              </h3>
-            </div>
-          </Card>
+          <ProfilePictureCard profile={profile} />
         </Col>
         <Col xs={24} md={16}>
-          <Card title="About Me & Contact" style={{ marginBottom: 24 }} extra={<Button onClick={openEditAboutModal}>Edit</Button>}>
-            <p>
-              <b>About Me:</b> {about?.aboutMe}
-            </p>
-            <p>
-              <b>Birth Date:</b> {about?.birthDate}
-            </p>
-            <p>
-              <b>Gender:</b> {getDisplayName(about?.gender, enums.genderOptions)}
-            </p>
-            <p>
-              <b>Email:</b> {about?.email}
-            </p>
-          </Card>
-          <Card title="Bio Data" extra={<Button onClick={openEditModal}>Edit</Button>}>
-            <p>
-              <b>Experience Level:</b> {getDisplayName(bio?.ownExperienceLevel, enums.experienceLevels)}
-            </p>
-            <p>
-              <b>Pace:</b> {getDisplayName(bio?.ownPace, enums.paceOptions)}
-            </p>
-            <p>
-              <b>Region:</b> {getDisplayName(bio?.ownRegion, enums.regionOptions)}
-            </p>
-            <p>
-              <b>Languages:</b> {Array.isArray(bio?.ownLanguages) ? bio.ownLanguages.map(lang => getDisplayName(lang, enums.languageOptions)).join(", ") : ""}
-            </p>
-            <p>
-              <b>Hike Types:</b> {Array.isArray(bio?.ownHikeTypes) ? bio.ownHikeTypes.map(type => getDisplayName(type, enums.hikeTypeOptions)).join(", ") : ""}
-            </p>
-          </Card>
+          <AboutMeCard about={about} enums={enums} onEdit={openEditAboutModal} />
+          <BioDataCard bio={bio} enums={enums} onEdit={openEditModal} />
           <Modal
             title="Edit Bio Data"
             open={editModalVisible}
