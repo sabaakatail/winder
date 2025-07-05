@@ -20,6 +20,7 @@ function MyProfilePage() {
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [editAboutModalVisible, setEditAboutModalVisible] = useState(false);
   const [emailModalVisible, setEmailModalVisible] = useState(false);
+  const [passwordModalVisible, setPasswordModalVisible] = useState(false);
   const {
     handleSubmit: handleBioSubmit,
     formState: { errors: bioErrors },
@@ -44,6 +45,9 @@ function MyProfilePage() {
   const [newEmail, setNewEmail] = useState("");
   const [emailError, setEmailError] = useState("");
   const [emailPassword, setEmailPassword] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
 
   const navigate = useNavigate();
   const { enums, loading: enumsLoading } = useEnums();
@@ -207,10 +211,9 @@ function MyProfilePage() {
       setAbout(prev => ({ ...prev, email: newEmail }));
       // Log out user and clear JWT/user state after email change
       localStorage.removeItem("token");
-      // If you store user info in localStorage/sessionStorage, clear it here as well
       localStorage.removeItem("user");
       sessionStorage.clear();
-      // Optionally clear any global state (e.g., Redux, Context) here
+  
       navigate("/login", { replace: true, state: { message: "Your email was updated. Please log in with your new email address." } });
     } catch (e) {
       setEmailError({ general: "Failed to update email. Please try again." });
@@ -218,8 +221,47 @@ function MyProfilePage() {
       setLoading(false);
     }
   };
-  // TODO: Show clear message if password is incorrect
-  //TODO: Show clear message if email already exists
+
+  // Password change Zod schema for validation
+  const passwordChangeSchema = z.object({
+    currentPassword: z.string().nonempty("Current password is required"),
+    newPassword: z.string().nonempty("New password is required"),
+  });
+
+  // Handler for password change (with zod validation)
+  const handlePasswordChange = async () => {
+    setPasswordError({});
+    // Use zod for validation
+    const result = passwordChangeSchema.safeParse({ currentPassword, newPassword });
+    if (!result.success) {
+      const fieldErr = result.error.flatten().fieldErrors;
+      setPasswordError(fieldErr);
+      return;
+    }
+    setLoading(true);
+    try {
+      const token = localStorage.getItem("token");
+      const headers = {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      };
+      const response = await fetch("/v1/api/me/password", {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      if (!response.ok) throw new Error("Failed to update password");
+      // Log out user and clear JWT/user state after password change
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      sessionStorage.clear();
+      navigate("/login", { replace: true, state: { message: "Your password was updated. Please log in with your new password." } });
+    } catch (e) {
+      setPasswordError({ general: "Failed to update password. Please try again." });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   if (loading || enumsLoading)
     return <Spin style={{ display: "block", margin: "100px auto" }} />;
@@ -233,7 +275,7 @@ function MyProfilePage() {
             <Button type="default" style={{ marginRight: 8 }} onClick={() => setEmailModalVisible(true)}>
               Change Email
             </Button>
-            <Button type="default">
+            <Button type="default" onClick={() => setPasswordModalVisible(true)}>
               Change Password
             </Button>
           </div>
@@ -429,6 +471,49 @@ function MyProfilePage() {
               </div>
             </Form>
           </Modal>
+          <Modal
+            title="Change Password"
+            open={passwordModalVisible}
+            onCancel={() => { setPasswordModalVisible(false); setCurrentPassword(""); setNewPassword(""); setPasswordError({}); }}
+            footer={null}
+            destroyOnClose
+          >
+            <Form layout="vertical" onFinish={handlePasswordChange}>
+              <Form.Item
+                label="Current Password"
+                validateStatus={passwordError.currentPassword ? "error" : ""}
+                help={passwordError.currentPassword || ""}
+              >
+                <Input.Password
+                  value={currentPassword}
+                  onChange={e => setCurrentPassword(e.target.value)}
+                  placeholder="Enter your current password"
+                />
+              </Form.Item>
+              <Form.Item
+                label="New Password"
+                validateStatus={passwordError.newPassword ? "error" : ""}
+                help={passwordError.newPassword || ""}
+              >
+                <Input.Password
+                  value={newPassword}
+                  onChange={e => setNewPassword(e.target.value)}
+                  placeholder="Enter your new password"
+                />
+              </Form.Item>
+              {passwordError.general && (
+                <div style={{ color: 'red', marginBottom: 8, textAlign: 'center' }}>{passwordError.general}</div>
+              )}
+              <Form.Item>
+                <Button type="primary" htmlType="submit" block>
+                  Update Password
+                </Button>
+              </Form.Item>
+              <div style={{ color: '#555', marginTop: 8, textAlign: 'center', fontSize: 13 }}>
+                Upon successful update of password, you will be logged out. You should then log back in with your new password.
+              </div>
+            </Form>
+          </Modal>
         </Col>
       </Row>
     </div>
@@ -441,6 +526,4 @@ export default MyProfilePage;
 function getDisplayName(name, enumOptions) {
   return enumOptions.find((opt) => opt.name === name)?.displayName || name || "-";
 }
-
-//TODO: Implement validation when a client makes a put request
 //TODO: Password and Email change functionality
