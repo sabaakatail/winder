@@ -13,6 +13,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 
 @Service
 public class ConnectionService {
@@ -60,6 +62,11 @@ public class ConnectionService {
 
         logger.info("User {} accepted connection with user {}", recipientId, connection.getRequester().getId());
         return connectionRepository.save(connection);
+    }
+
+    @Transactional
+    public List<Long> getConnections(Long requesterId) {
+        return connectionRepository.findConnectedUserIds(requesterId);
     }
 
 }
