@@ -9,6 +9,7 @@ import dayjs from "dayjs";
 import ProfilePictureCard from "./components/Profile/ProfilePictureCard";
 import AboutMeCard from "./components/Profile/AboutMeCard";
 import BioDataCard from "./components/Profile/BioDataCard";
+import { z } from "zod";
 
 
 function MyProfilePage() {
@@ -18,6 +19,7 @@ function MyProfilePage() {
   const [bio, setBio] = useState(null);
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [editAboutModalVisible, setEditAboutModalVisible] = useState(false);
+  const [emailModalVisible, setEmailModalVisible] = useState(false);
   const {
     handleSubmit: handleBioSubmit,
     formState: { errors: bioErrors },
@@ -39,6 +41,10 @@ function MyProfilePage() {
   const [birthDateValue, setBirthDateValue] = useState(null);
   const [genderValue, setGenderValue] = useState("");
   const [birthDateError, setBirthDateError] = useState("");
+  const [newEmail, setNewEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [emailPassword, setEmailPassword] = useState("");
+  const [emailSuccess, setEmailSuccess] = useState("");
 
   const navigate = useNavigate();
   const { enums, loading: enumsLoading } = useEnums();
@@ -170,6 +176,49 @@ function MyProfilePage() {
     }
   };
 
+  // Email change Zod schema for validation
+  const emailChangeSchema = z.object({
+    newEmail: z.string().email("Please enter a valid email address.").nonempty("Email is required"),
+    password: z.string().nonempty("Password is required"),
+  });
+
+  // Handler for email change (with zod validation)
+  const handleEmailChange = async () => {
+    setEmailError({});
+    setEmailSuccess("");
+    // Use zod for validation
+    const result = emailChangeSchema.safeParse({ newEmail, password: emailPassword });
+    if (!result.success) {
+      const fieldErr = result.error.flatten().fieldErrors;
+      setEmailError(fieldErr);
+      return;
+    }
+    setLoading(true);
+    try {
+      const token = localStorage.getItem("token");
+      const headers = {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      };
+      const response = await fetch("/v1/api/me/email", {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({ newEmail: newEmail, password: emailPassword }),
+      });
+      if (!response.ok) throw new Error("Failed to update email");
+      setAbout(prev => ({ ...prev, email: newEmail }));
+      setEmailModalVisible(false);
+      setNewEmail("");
+      setEmailPassword("");
+      setEmailSuccess("Email updated successfully.");
+      setTimeout(() => setEmailSuccess("") , 10000);
+    } catch (e) {
+      setEmailError({ general: "Failed to update email. Please try again." });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   if (loading || enumsLoading)
     return <Spin style={{ display: "block", margin: "100px auto" }} />;
 
@@ -178,6 +227,17 @@ function MyProfilePage() {
       <Row gutter={[24, 24]}>
         <Col xs={24} md={8}>
           <ProfilePictureCard profile={profile} />
+          <div style={{ textAlign: "center", marginTop: 16 }}>
+            {emailSuccess && (
+              <div style={{ color: 'green', marginBottom: 8, textAlign: 'center' }}>{emailSuccess}</div>
+            )}
+            <Button type="default" style={{ marginRight: 8 }} onClick={() => setEmailModalVisible(true)}>
+              Change Email
+            </Button>
+            <Button type="default">
+              Change Password
+            </Button>
+          </div>
         </Col>
         <Col xs={24} md={16}>
           <AboutMeCard about={about} enums={enums} onEdit={openEditAboutModal} />
@@ -319,6 +379,50 @@ function MyProfilePage() {
               <Form.Item>
                 <Button type="primary" htmlType="submit" loading={loading} block>
                   Save
+                </Button>
+              </Form.Item>
+            </Form>
+          </Modal>
+          <Modal
+            title="Change Email"
+            open={emailModalVisible}
+            onCancel={() => { setEmailModalVisible(false); setNewEmail(""); setEmailError({}); setEmailPassword(""); }}
+            footer={null}
+            destroyOnClose
+          >
+            <Form layout="vertical" onFinish={handleEmailChange}>
+              <Form.Item label="Current Email">
+                <Input value={about?.email || ""} disabled />
+              </Form.Item>
+              <Form.Item
+                label="New Email"
+                validateStatus={emailError.newEmail ? "error" : ""}
+                help={emailError.newEmail || ""}
+              >
+                <Input
+                  value={newEmail}
+                  onChange={e => setNewEmail(e.target.value)}
+                  placeholder="Enter new email address"
+                  type="email"
+                />
+              </Form.Item>
+              <Form.Item
+                label="Password"
+                validateStatus={emailError.password ? "error" : ""}
+                help={emailError.password || ""}
+              >
+                <Input.Password
+                  value={emailPassword}
+                  onChange={e => setEmailPassword(e.target.value)}
+                  placeholder="Enter your password"
+                />
+              </Form.Item>
+              {emailError.general && (
+                <div style={{ color: 'red', marginBottom: 8, textAlign: 'center' }}>{emailError.general}</div>
+              )}
+              <Form.Item>
+                <Button type="primary" htmlType="submit" block>
+                  Update Email
                 </Button>
               </Form.Item>
             </Form>
