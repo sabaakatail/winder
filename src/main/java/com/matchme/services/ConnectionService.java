@@ -49,24 +49,36 @@ public class ConnectionService {
         return connectionRepository.save(connection);
     }
 
+    public List<Long> getConnections(Long requesterId) {
+        return connectionRepository.findConnectedUserIds(requesterId);
+    }
+
     @Transactional
     public Connection acceptConnection(Long connectionId, Long recipientId) {
-        // Find the connection request
-        Connection connection = connectionRepository.findByIdAndRecipient_Id(connectionId, recipientId)
-                .orElseThrow(() -> new ResourceNotFoundException("Connection not found with ID: " + connectionId));
-        // Validate the current status, only accept a PENDING request
-        if (connection.getStatus() != ConnectionStatus.PENDING) {
-            throw new InvalidRequestException("This connection request is not PENDING, cannot be accepted" );
-        }
+        Connection connection = getPendingConnectionForRecipient(connectionId, recipientId);
         connection.setStatus(ConnectionStatus.ACCEPTED);
-
         logger.info("User {} accepted connection with user {}", recipientId, connection.getRequester().getId());
         return connectionRepository.save(connection);
     }
 
     @Transactional
-    public List<Long> getConnections(Long requesterId) {
-        return connectionRepository.findConnectedUserIds(requesterId);
+    public void rejectConnection(Long connectionId, Long recipientId) {
+        Connection connection = getPendingConnectionForRecipient(connectionId, recipientId);
+        connection.setStatus(ConnectionStatus.REJECTED);
+        connectionRepository.save(connection);
+        logger.info("User {} rejected connection request from user {}", recipientId, connection.getRequester().getId());
+    }
+
+    // Helper function to get pending connection and validate connection status
+    private Connection getPendingConnectionForRecipient(Long connectionId, Long recipientId) {
+        // Find the connection request
+        Connection connection = connectionRepository.findByIdAndRecipient_Id(connectionId, recipientId)
+                .orElseThrow(() -> new ResourceNotFoundException("Connection not found with ID: " + connectionId));
+        // Validate the current status, only act on a PENDING request
+        if (connection.getStatus() != ConnectionStatus.PENDING) {
+            throw new InvalidRequestException("This request has already been processed!");
+        }
+        return connection;
     }
 
 }
