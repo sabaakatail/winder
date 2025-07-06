@@ -45,4 +45,11 @@ public class ConnectionController {
         ConnectionResponseDTO response = ConnectionResponseDTO.fromEntity(connection);
         return ResponseEntity.ok(response);
     }
+
+    @PutMapping("/{id}/reject")
+    public ResponseEntity<Void> rejectConnection(@PathVariable Long id) {
+        Long recipientId = getCurrentUserId();
+        connectionService.rejectConnection(id, recipientId);
+        return ResponseEntity.noContent().build();
+    }
 }
