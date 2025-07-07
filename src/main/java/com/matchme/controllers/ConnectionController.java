@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-import static com.matchme.utils.SecurityUtils.getCurrentUserId;
+
 
 @RestController
 @RequestMapping("/v1/api/connections")
@@ -25,38 +25,33 @@ public class ConnectionController {
 
     @GetMapping
     public ResponseEntity<List<Long>> getAllConnections() {
-        Long userId = getCurrentUserId();
-        List<Long> connections = connectionService.getConnections(userId);
+        List<Long> connections = connectionService.getConnections();
         return ResponseEntity.ok(connections);
     }
 
     @PostMapping
     public ResponseEntity<ConnectionResponseDTO> requestConnection(@Valid @RequestBody ConnectionRequestDTO request) {
-        Long requesterId = getCurrentUserId();
-        Connection connection = connectionService.requestConnection(requesterId, request.getRecipientId());
+        Connection connection = connectionService.requestConnection(request.getRecipientId());
         ConnectionResponseDTO response = ConnectionResponseDTO.fromEntity(connection);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PutMapping("/{id}/accept")
     public ResponseEntity<ConnectionResponseDTO> acceptConnection(@PathVariable Long id) {
-        Long recipientId = getCurrentUserId();
-        Connection connection = connectionService.acceptConnection(id, recipientId);
+        Connection connection = connectionService.acceptConnection(id);
         ConnectionResponseDTO response = ConnectionResponseDTO.fromEntity(connection);
         return ResponseEntity.ok(response);
     }
 
     @PutMapping("/{id}/reject")
     public ResponseEntity<Void> rejectConnection(@PathVariable Long id) {
-        Long recipientId = getCurrentUserId();
-        connectionService.rejectConnection(id, recipientId);
+        connectionService.rejectConnection(id);
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{targetUserId}")
     public ResponseEntity<Void> disconnect(@PathVariable Long targetUserId) {
-        Long userId = getCurrentUserId();
-        connectionService.disconnect(userId, targetUserId);
+        connectionService.disconnect(targetUserId);
         return ResponseEntity.noContent().build();
     }
 }

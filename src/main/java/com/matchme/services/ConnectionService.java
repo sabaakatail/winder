@@ -12,7 +12,7 @@ import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-
+import static com.matchme.utils.SecurityUtils.getCurrentUserId;
 import java.util.List;
 
 
@@ -28,8 +28,15 @@ public class ConnectionService {
         this.connectionRepository = connectionRepository;
     }
 
+    public List<Long> getConnections() {
+        Long userId = getCurrentUserId();
+        return connectionRepository.findConnectedUserIds(userId);
+    }
+
     @Transactional
-    public Connection requestConnection(Long requesterId, Long recipientId) {
+    public Connection requestConnection(Long recipientId) {
+        Long requesterId = getCurrentUserId();
+        ensureDifferentUsers(requesterId, recipientId);
         // Check if a connection already exists to prevent duplicates
         if (connectionRepository.existsByRequesterIdAndRecipientId(requesterId, recipientId)) {
             logger.warn("Duplicate connection request from user {} to user {}", requesterId, recipientId);
@@ -49,12 +56,9 @@ public class ConnectionService {
         return connectionRepository.save(connection);
     }
 
-    public List<Long> getConnections(Long requesterId) {
-        return connectionRepository.findConnectedUserIds(requesterId);
-    }
-
     @Transactional
-    public Connection acceptConnection(Long connectionId, Long recipientId) {
+    public Connection acceptConnection(Long connectionId) {
+        Long recipientId = getCurrentUserId();
         Connection connection = getPendingConnectionForRecipient(connectionId, recipientId);
         connection.setStatus(ConnectionStatus.ACCEPTED);
         logger.info("User {} accepted connection with user {}", recipientId, connection.getRequester().getId());
@@ -62,11 +66,23 @@ public class ConnectionService {
     }
 
     @Transactional
-    public void rejectConnection(Long connectionId, Long recipientId) {
+    public void rejectConnection(Long connectionId) {
+        Long recipientId = getCurrentUserId();
         Connection connection = getPendingConnectionForRecipient(connectionId, recipientId);
         connection.setStatus(ConnectionStatus.REJECTED);
         connectionRepository.save(connection);
         logger.info("User {} rejected connection request from user {}", recipientId, connection.getRequester().getId());
+    }
+
+    @Transactional
+    public void disconnect(Long targetUserId) {
+        Long userId = getCurrentUserId();
+        ensureDifferentUsers(userId, targetUserId);
+        Connection connection = connectionRepository.findAcceptedConnectionBetweenUsers(userId, targetUserId)
+                .orElseThrow(() -> new ResourceNotFoundException("No active connection between user: " + userId + " and user: " + targetUserId));
+        connection.setStatus(ConnectionStatus.DISCONNECTED);
+        connectionRepository.save(connection);
+        logger.info("User {} disconnected with user {}", userId, targetUserId);
     }
 
     // Helper function to get pending connection and validate connection status
@@ -74,6 +90,7 @@ public class ConnectionService {
         // Find the connection request
         Connection connection = connectionRepository.findByIdAndRecipient_Id(connectionId, recipientId)
                 .orElseThrow(() -> new ResourceNotFoundException("Connection not found with ID: " + connectionId));
+        ensureDifferentUsers(connection.getRequester().getId(), recipientId);
         // Validate the current status, only act on a PENDING request
         if (connection.getStatus() != ConnectionStatus.PENDING) {
             throw new InvalidRequestException("This request has already been processed!");
@@ -81,15 +98,12 @@ public class ConnectionService {
         return connection;
     }
 
-    public void disconnect(Long userId, Long targetUserId) {
-        if (userId.equals(targetUserId)) {
-            throw new InvalidRequestException("Cannot disconnect from yourself!");
+    // Helper function to ensure they're different users
+    private void ensureDifferentUsers(Long user1, Long user2) {
+        if (user1.equals(user2)) {
+            throw new InvalidRequestException("Cannot operate on yourself!");
         }
-        Connection connection = connectionRepository.findAcceptedConnectionBetweenUsers(userId, targetUserId)
-                .orElseThrow(() -> new ResourceNotFoundException("No active connection between user: " + userId + " and user: " + targetUserId));
-        connection.setStatus(ConnectionStatus.DISCONNECTED);
-        connectionRepository.save(connection);
-        logger.info("User {} disconnected with user {}", userId, targetUserId);
     }
+
 
 }
