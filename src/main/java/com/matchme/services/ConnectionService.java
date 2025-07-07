@@ -81,4 +81,15 @@ public class ConnectionService {
         return connection;
     }
 
+    public void disconnect(Long userId, Long targetUserId) {
+        if (userId.equals(targetUserId)) {
+            throw new InvalidRequestException("Cannot disconnect from yourself!");
+        }
+        Connection connection = connectionRepository.findAcceptedConnectionBetweenUsers(userId, targetUserId)
+                .orElseThrow(() -> new ResourceNotFoundException("No active connection between user: " + userId + " and user: " + targetUserId));
+        connection.setStatus(ConnectionStatus.DISCONNECTED);
+        connectionRepository.save(connection);
+        logger.info("User {} disconnected with user {}", userId, targetUserId);
+    }
+
 }
