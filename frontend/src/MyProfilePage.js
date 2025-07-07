@@ -369,48 +369,22 @@ function MyProfilePage() {
             loading={loading}
             onEditName={() => setEditNameModalVisible(true)}
           />
-          <Modal
-            title="Edit Name"
-            open={editNameModalVisible}
-            onCancel={() => setEditNameModalVisible(false)}
-            onOk={handleNameSubmit}
-            confirmLoading={submittingName}
-            okText="Save"
-          >
-            <Form layout="vertical">
-              <Form.Item
-                label="First Name"
-                validateStatus={nameError.firstName ? "error" : ""}
-                help={nameError.firstName || ""}
-              >
-                <Input
-                  value={firstName}
-                  onChange={e => setFirstName(e.target.value)}
-                  disabled={submittingName}
-                />
-              </Form.Item>
-              <Form.Item
-                label="Last Name"
-                validateStatus={nameError.lastName ? "error" : ""}
-                help={nameError.lastName || ""}
-              >
-                <Input
-                  value={lastName}
-                  onChange={e => setLastName(e.target.value)}
-                  disabled={submittingName}
-                />
-              </Form.Item>
-              {nameError.general && (
-                <div style={{ color: "red", marginBottom: 8, textAlign: "center" }}>{nameError.general}</div>
-              )}
-            </Form>
-          </Modal>
           <div style={{ textAlign: "center", marginTop: 16 }}>
             <Button type="default" style={{ marginRight: 8, marginTop: 8 }} onClick={() => setEmailModalVisible(true)}>
               Change Email
             </Button>
             <Button type="default" style={{ marginTop: 8 }} onClick={() => setPasswordModalVisible(true)}>
               Change Password
+            </Button>
+            <Button type="primary" danger style={{ marginTop: 16, display: "block", width: "100%" }}
+              onClick={() => {
+                localStorage.removeItem("token");
+                localStorage.removeItem("user");
+                sessionStorage.clear();
+                navigate("/login", { replace: true });
+              }}
+            >
+              Log Out
             </Button>
           </div>
         </Col>
