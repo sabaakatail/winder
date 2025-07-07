@@ -5,6 +5,7 @@ import com.matchme.entities.Profile;
 import com.matchme.enums.*;
 import com.matchme.exceptions.ProfileNotCompleteException;
 import com.matchme.exceptions.ResourceNotFoundException;
+import com.matchme.repositories.ConnectionRepository;
 import com.matchme.repositories.DismissalRepository;
 import com.matchme.repositories.ProfileRepository;
 import jakarta.transaction.Transactional;
@@ -20,10 +21,12 @@ public class RecommendationService {
     private static final Logger logger = LoggerFactory.getLogger(RecommendationService.class);
     private final ProfileRepository profileRepository;
     private final DismissalRepository dismissalRepository;
+    private final ConnectionRepository connectionRepository;
 
-    public RecommendationService(ProfileRepository profileRepository, DismissalRepository dismissalRepository) {
+    public RecommendationService(ProfileRepository profileRepository, DismissalRepository dismissalRepository, ConnectionRepository connectionRepository) {
         this.profileRepository = profileRepository;
         this.dismissalRepository = dismissalRepository;
+        this.connectionRepository = connectionRepository;
     }
 
     public List<Long> getRecommendations(Long userId) {
@@ -53,11 +56,12 @@ public class RecommendationService {
 
     // Helper function to handle all pre-filtering based on location and exclusions
     private List<Profile> getCandidatePool(Profile user) {
-        // TODO: This list will also include connected user IDs later
-        // Exclude dismissed user
-        List<Long> dismissedIds = dismissalRepository.findDismissedUserIdsByUserId(user.getId());
-        List<Long> excludedIds = new ArrayList<>(dismissedIds);
-        excludedIds.add(user.getId()); // Exclude self
+        Long userId = user.getId();
+        List<Long> dismissedIds = dismissalRepository.findDismissedUserIdsByUserId(userId);
+        List<Long> excludedIds = new ArrayList<>(dismissedIds); // Exclude dismissed user
+        List<Long> connectedIds = connectionRepository.findConnectedUserIds(userId);
+        excludedIds.addAll(connectedIds); // Exclude connected users
+        excludedIds.add(userId); // Exclude self
 
         Region preferredRegion = user.getPreferredRegion();
         if (preferredRegion != null) {
