@@ -52,4 +52,11 @@ public class ConnectionController {
         connectionService.rejectConnection(id, recipientId);
         return ResponseEntity.noContent().build();
     }
+
+    @DeleteMapping("/{targetUserId}")
+    public ResponseEntity<Void> disconnect(@PathVariable Long targetUserId) {
+        Long userId = getCurrentUserId();
+        connectionService.disconnect(userId, targetUserId);
+        return ResponseEntity.noContent().build();
+    }
 }
