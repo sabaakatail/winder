@@ -33,6 +33,12 @@ public class ConnectionService {
         return connectionRepository.findConnectedUserIds(userId);
     }
 
+    public List<Connection> getIncomingRequests() {
+        Long userId = getCurrentUserId();
+        // Fetch all connection records where the current user is the recipient and the status is PENDING.
+        return connectionRepository.findByRecipient_IdAndStatusOrderByCreatedAtDesc(userId, ConnectionStatus.PENDING);
+    }
+
     @Transactional
     public Connection requestConnection(Long recipientId) {
         Long requesterId = getCurrentUserId();

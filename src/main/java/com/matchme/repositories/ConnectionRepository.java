@@ -1,6 +1,7 @@
 package com.matchme.repositories;
 
 import com.matchme.entities.Connection;
+import com.matchme.enums.ConnectionStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -36,5 +37,7 @@ public interface ConnectionRepository extends JpaRepository<Connection, Long> {
     """)
     Optional<Connection> findAcceptedConnectionBetweenUsers(@Param("userId1") Long user1, @Param("userId2") Long user2);
 
+    // Newest connection requests always appear first
+    List<Connection> findByRecipient_IdAndStatusOrderByCreatedAtDesc(Long recipientId, ConnectionStatus status);
 }
 
