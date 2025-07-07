@@ -299,26 +299,31 @@ function MyProfilePage() {
     <div style={{ maxWidth: 900, margin: "0 auto", padding: 24 }}>
       <Row gutter={[24, 24]}>
         <Col xs={24} md={8}>
-          <ProfilePictureCard profile={profile} />
+          <ProfilePictureCard
+            profile={profile}
+            onEdit={handleProfilePictureUpload}
+            onDelete={async () => {
+              setLoading(true);
+              try {
+                const token = localStorage.getItem("token");
+                const headers = token ? { Authorization: `Bearer ${token}` } : {};
+                const response = await fetch("/v1/api/me/profile-picture", {
+                  method: "DELETE",
+                  headers,
+                });
+                if (!response.ok) throw new Error("Failed to delete profile picture");
+                message.success("Profile picture deleted!");
+                await fetchAll();
+              } catch (e) {
+                message.error("Failed to delete profile picture. Please try again.");
+              } finally {
+                setLoading(false);
+              }
+            }}
+            loading={loading}
+          />
           <div style={{ textAlign: "center", marginTop: 16 }}>
-            <Button
-              type="default"
-              style={{ marginBottom: 8, width: "100%" }}
-              onClick={() => document.getElementById("profile-picture-upload-input").click()}
-            >
-              Upload New Picture
-            </Button>
-            <input
-              id="profile-picture-upload-input"
-              type="file"
-              accept="image/*"
-              style={{ display: "none" }}
-              onChange={e => {
-                const file = e.target.files[0];
-                if (file) handleProfilePictureUpload(file);
-                e.target.value = null;
-              }}
-            />
+            {/* Removed upload and delete buttons from here, now handled in ProfilePictureCard */}
             <Button type="default" style={{ marginRight: 8, marginTop: 8 }} onClick={() => setEmailModalVisible(true)}>
               Change Email
             </Button>
@@ -432,7 +437,7 @@ function MyProfilePage() {
             open={editAboutModalVisible}
             onCancel={() => setEditAboutModalVisible(false)}
             footer={null}
-            destroyOnClose
+            destroyOnHidden
           >
             <Form layout="vertical" onFinish={handleEditAboutSubmit}>
               <Form.Item label="About Me">
@@ -523,7 +528,7 @@ function MyProfilePage() {
             open={passwordModalVisible}
             onCancel={() => { setPasswordModalVisible(false); setCurrentPassword(""); setNewPassword(""); setPasswordError({}); }}
             footer={null}
-            destroyOnClose
+            destroyOnHidden
           >
             <Form layout="vertical" onFinish={handlePasswordChange}>
               <Form.Item
@@ -573,4 +578,5 @@ export default MyProfilePage;
 function getDisplayName(name, enumOptions) {
   return enumOptions.find((opt) => opt.name === name)?.displayName || name || "-";
 }
-//TODO: Password and Email change functionality
+
+//TODO:Add feature to update name
