@@ -21,6 +21,7 @@ function MyProfilePage() {
   const [editAboutModalVisible, setEditAboutModalVisible] = useState(false);
   const [emailModalVisible, setEmailModalVisible] = useState(false);
   const [passwordModalVisible, setPasswordModalVisible] = useState(false);
+  const [editNameModalVisible, setEditNameModalVisible] = useState(false);
   const {
     handleSubmit: handleBioSubmit,
     formState: { errors: bioErrors },
@@ -48,6 +49,10 @@ function MyProfilePage() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [passwordError, setPasswordError] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [nameError, setNameError] = useState({});
+  const [submittingName, setSubmittingName] = useState(false);
 
   const navigate = useNavigate();
   const { enums, loading: enumsLoading } = useEnums();
@@ -292,6 +297,47 @@ function MyProfilePage() {
     }
   };
 
+  useEffect(() => {
+    if (profile) {
+      setFirstName(profile.firstName || "");
+      setLastName(profile.lastName || "");
+    }
+  }, [profile]);
+
+  // Handler for name update
+  const handleNameSubmit = async () => {
+    let errors = {};
+    if (!firstName.trim()) errors.firstName = "First name is required";
+    if (!lastName.trim()) errors.lastName = "Last name is required";
+    setNameError(errors);
+    if (Object.keys(errors).length > 0) return;
+    setSubmittingName(true);
+    try {
+      const token = localStorage.getItem("token");
+      const headers = {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      };
+      const response = await fetch("/v1/api/me/", {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({
+          firstName: firstName.trim(),
+          lastName: lastName.trim(),
+          profilePictureUrl: profile?.profilePictureUrl || null
+        }),
+      });
+      if (!response.ok) throw new Error("Failed to update name");
+      message.success("Name updated!");
+      await fetchAll();
+      setEditNameModalVisible(false);
+    } catch (e) {
+      setNameError({ general: "Failed to update name. Please try again." });
+    } finally {
+      setSubmittingName(false);
+    }
+  };
+
   if (loading || enumsLoading)
     return <Spin style={{ display: "block", margin: "100px auto" }} />;
 
@@ -321,9 +367,45 @@ function MyProfilePage() {
               }
             }}
             loading={loading}
+            onEditName={() => setEditNameModalVisible(true)}
           />
+          <Modal
+            title="Edit Name"
+            open={editNameModalVisible}
+            onCancel={() => setEditNameModalVisible(false)}
+            onOk={handleNameSubmit}
+            confirmLoading={submittingName}
+            okText="Save"
+          >
+            <Form layout="vertical">
+              <Form.Item
+                label="First Name"
+                validateStatus={nameError.firstName ? "error" : ""}
+                help={nameError.firstName || ""}
+              >
+                <Input
+                  value={firstName}
+                  onChange={e => setFirstName(e.target.value)}
+                  disabled={submittingName}
+                />
+              </Form.Item>
+              <Form.Item
+                label="Last Name"
+                validateStatus={nameError.lastName ? "error" : ""}
+                help={nameError.lastName || ""}
+              >
+                <Input
+                  value={lastName}
+                  onChange={e => setLastName(e.target.value)}
+                  disabled={submittingName}
+                />
+              </Form.Item>
+              {nameError.general && (
+                <div style={{ color: "red", marginBottom: 8, textAlign: "center" }}>{nameError.general}</div>
+              )}
+            </Form>
+          </Modal>
           <div style={{ textAlign: "center", marginTop: 16 }}>
-            {/* Removed upload and delete buttons from here, now handled in ProfilePictureCard */}
             <Button type="default" style={{ marginRight: 8, marginTop: 8 }} onClick={() => setEmailModalVisible(true)}>
               Change Email
             </Button>
@@ -579,4 +661,3 @@ function getDisplayName(name, enumOptions) {
   return enumOptions.find((opt) => opt.name === name)?.displayName || name || "-";
 }
 
-//TODO:Add feature to update name

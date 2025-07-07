@@ -2,7 +2,7 @@ import React, { useRef } from "react";
 import { Card, Button, Tooltip } from "antd";
 import { EditOutlined, DeleteOutlined } from "@ant-design/icons";
 
-function ProfilePictureCard({ profile, onEdit, onDelete, loading }) {
+function ProfilePictureCard({ profile, onEdit, onDelete, loading, onEditName }) {
   const fileInputRef = useRef();
 
   const handleEditClick = () => {
@@ -75,12 +75,25 @@ function ProfilePictureCard({ profile, onEdit, onDelete, loading }) {
             onChange={handleFileChange}
           />
         </div>
-        <h3 style={{ marginTop: 8 }}>
-          {profile ? `${profile.firstName} ${profile.lastName}` : "-"}
-        </h3>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", marginTop: 8 }}>
+          <h3 style={{ margin: 0 }}>
+            {profile ? `${profile.firstName} ${profile.lastName}` : "-"}
+          </h3>
+          <Tooltip title="Edit name">
+            <Button
+              icon={<EditOutlined />}
+              size="small"
+              style={{ marginLeft: 8 }}
+              type="text"
+              onClick={onEditName}
+            />
+          </Tooltip>
+        </div>
       </div>
     </Card>
   );
 }
 
 export default ProfilePictureCard;
+
+//TODO: Fix the avatar display when no picture is set
