@@ -37,7 +37,10 @@ public interface ConnectionRepository extends JpaRepository<Connection, Long> {
     """)
     Optional<Connection> findAcceptedConnectionBetweenUsers(@Param("userId1") Long user1, @Param("userId2") Long user2);
 
-    // Newest connection requests always appear first
+    // Find all the received requests, newest connection requests always appear first
     List<Connection> findByRecipient_IdAndStatusOrderByCreatedAtDesc(Long recipientId, ConnectionStatus status);
+
+    // Find all the requests sent by user
+    List<Connection> findByRequester_IdAndStatusOrderByCreatedAtDesc(Long requesterId, ConnectionStatus status);
 }
 

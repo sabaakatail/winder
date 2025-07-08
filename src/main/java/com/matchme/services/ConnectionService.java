@@ -39,6 +39,11 @@ public class ConnectionService {
         return connectionRepository.findByRecipient_IdAndStatusOrderByCreatedAtDesc(userId, ConnectionStatus.PENDING);
     }
 
+    public List<Connection> getOutgoingRequests() {
+        Long userId = getCurrentUserId();
+        return connectionRepository.findByRequester_IdAndStatusOrderByCreatedAtDesc(userId, ConnectionStatus.PENDING);
+    }
+
     @Transactional
     public Connection requestConnection(Long recipientId) {
         Long requesterId = getCurrentUserId();
