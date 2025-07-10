@@ -1,6 +1,6 @@
 import React from "react";
 
-function Avatar({ firstName, lastName, profilePictureUrl }) {
+function Avatar({ firstName, lastName, profilePictureUrl, hideName }) {
   const displayName = [firstName, lastName].filter(Boolean).join(" ") || "Unknown";
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -27,9 +27,11 @@ function Avatar({ firstName, lastName, profilePictureUrl }) {
           <span role="img" aria-label="avatar">👤</span>
         </div>
       )}
-      <span style={{ fontWeight: 500 }}>
-        {displayName}
-      </span>
+      {!hideName && (
+        <span style={{ fontWeight: 500 }}>
+          {displayName}
+        </span>
+      )}
     </div>
   );
 }

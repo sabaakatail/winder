@@ -11,7 +11,7 @@ function RecommendationPage() {
   const [requestSent, setRequestSent] = useState({});
   const navigate = useNavigate();
 
-  // Fetch recommendations and then user info for each
+  // Fetch recommendations
   const fetchRecommendations = async () => {
     setLoading(true);
     try {
@@ -120,11 +120,24 @@ function RecommendationPage() {
                       ]
                 }
               >
-                <Avatar
-                  firstName={user.firstName}
-                  lastName={user.lastName}
-                  profilePictureUrl={user.profilePictureUrl}
-                />
+                <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                  <Avatar
+                    firstName={user.firstName}
+                    lastName={user.lastName}
+                    profilePictureUrl={user.profilePictureUrl}
+                    hideName
+                  />
+                  <a
+                    href={"/user/" + user.id}
+                    onClick={e => {
+                      e.preventDefault();
+                      navigate(`/user/${user.id}`);
+                    }}
+                    style={{ fontWeight: 500, fontSize: 16 }}
+                  >
+                    {user.firstName || "Unknown"} {user.lastName || ""}
+                  </a>
+                </div>
               </List.Item>
             )}
           />

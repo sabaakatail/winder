@@ -5,9 +5,9 @@ function getDisplayName(name, enumOptions) {
   return enumOptions.find((opt) => opt.name === name)?.displayName || name || "-";
 }
 
-function BioDataCard({ bio, enums, onEdit }) {
+function BioDataCard({ bio, enums, onEdit, hideEdit }) {
   return (
-    <Card title="Bio Data" extra={<Button onClick={onEdit}>Edit</Button>}>
+    <Card title="Bio Data" extra={!hideEdit && <Button onClick={onEdit}>Edit</Button>}>
       <p>
         <b>Experience Level:</b> {getDisplayName(bio?.ownExperienceLevel, enums.experienceLevels)}
       </p>

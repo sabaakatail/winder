@@ -3,6 +3,7 @@ import RegisterPage from "./RegisterPage";
 import LoginPage from "./LoginPage";
 import MyProfilePage from "./MyProfilePage";
 import RecommendationPage from "./RecommendationPage";
+import UserPage from "./UserPage";
 
 function App() {
   return (
@@ -12,6 +13,7 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/me" element={<MyProfilePage />} />
         <Route path="/recommendations" element={<RecommendationPage />} />
+        <Route path="/user/:id" element={<UserPage />} />
       </Routes>
     </Router>
   );

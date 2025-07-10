@@ -97,3 +97,5 @@ function ProfilePictureCard({ profile, onEdit, onDelete, loading, onEditName }) 
 export default ProfilePictureCard;
 
 //TODO: Fix the avatar display when no picture is set
+//TODO: Move the edit/delete buttons above the image or somewhere else so the pic is not covered
+//TODO: Consider changing the PUT for this to PATCH if only the name is being updated - in case image transmission is heavy

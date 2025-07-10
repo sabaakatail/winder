@@ -5,12 +5,12 @@ function getDisplayName(name, enumOptions) {
   return enumOptions.find((opt) => opt.name === name)?.displayName || name || "-";
 }
 
-function AboutMeCard({ about, enums, onEdit }) {
+function AboutMeCard({ about, enums, onEdit, hideEdit, hideEmail }) {
   return (
     <Card
       title="About Me & Contact"
       style={{ marginBottom: 24 }}
-      extra={<Button onClick={onEdit}>Edit</Button>}
+      extra={!hideEdit && <Button onClick={onEdit}>Edit</Button>}
     >
       <p>
         <b>About Me:</b> {about?.aboutMe}
@@ -21,9 +21,11 @@ function AboutMeCard({ about, enums, onEdit }) {
       <p>
         <b>Gender:</b> {getDisplayName(about?.gender, enums.genderOptions)}
       </p>
-      <p>
-        <b>Email:</b> {about?.email}
-      </p>
+      {!hideEmail && (
+        <p>
+          <b>Email:</b> {about?.email}
+        </p>
+      )}
     </Card>
   );
 }
