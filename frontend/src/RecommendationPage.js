@@ -3,6 +3,7 @@ import { Card, Button, Spin, message, List, Empty, Modal } from "antd";
 import { useNavigate } from "react-router-dom";
 import Avatar from "./components/Avatar";
 import UserPreview from "./components/UserPreview";
+import PreferencesCard from "./components/PreferencesCard";
 
 function RecommendationPage() {
   const [loading, setLoading] = useState(true);
@@ -13,19 +14,31 @@ function RecommendationPage() {
   const [previewUser, setPreviewUser] = useState(null);
   const [previewVisible, setPreviewVisible] = useState(false);
   const [previewLoading, setPreviewLoading] = useState(false);
+  const [preferences, setPreferences] = useState({});
+  const [searchLoading, setSearchLoading] = useState(false);
   const navigate = useNavigate();
 
-  // Fetch recommendations
-  const fetchRecommendations = async () => {
+  // Fetch recommendations (now only on search)
+  const fetchRecommendations = async (prefs) => {
+    setSearchLoading(true);
     setLoading(true);
     try {
       const token = localStorage.getItem("token");
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      const res = await fetch("/v1/api/recommendations", { headers });
+      // Send preferences as query params if any are set
+      let query = "";
+      if (prefs && Object.keys(prefs).length > 0) {
+        const params = new URLSearchParams();
+        if (prefs.experienceLevel) params.append("experienceLevel", prefs.experienceLevel);
+        if (prefs.pace) params.append("pace", prefs.pace);
+        if (prefs.region) params.append("region", prefs.region);
+        if (prefs.languages && prefs.languages.length) params.append("languages", prefs.languages.join(","));
+        if (prefs.hikeTypes && prefs.hikeTypes.length) params.append("hikeTypes", prefs.hikeTypes.join(","));
+        query = `?${params.toString()}`;
+      }
+      const res = await fetch(`/v1/api/recommendations${query}`, { headers });
       if (!res.ok) throw new Error("Failed to fetch recommendations");
       const ids = await res.json();
-
-      // Fetch user info for each recommended user
       const users = await Promise.all(
         ids.map(async id => {
           const userRes = await fetch(`/v1/api/users/${id}`, { headers });
@@ -40,13 +53,9 @@ function RecommendationPage() {
       navigate("/login");
     } finally {
       setLoading(false);
+      setSearchLoading(false);
     }
   };
-
-  useEffect(() => {
-    fetchRecommendations();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const handleDismiss = async (id) => {
     setDismissing((prev) => ({ ...prev, [id]: true }));
@@ -110,14 +119,71 @@ function RecommendationPage() {
     }
   };
 
-  if (loading) return <Spin style={{ display: "block", margin: "100px auto" }} />;
+  // Fetch preferences from MeController on mount
+  useEffect(() => {
+    const fetchPreferences = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+        const res = await fetch("/v1/api/me/preferences", { headers });
+        if (res.ok) {
+          const data = await res.json();
+          setPreferences({
+            experienceLevel: data.experienceLevel || undefined,
+            pace: data.pace || undefined,
+            region: data.region || undefined,
+            languages: data.languages || [],
+            hikeTypes: data.hikeTypes || [],
+          });
+        }
+      } catch (e) {
+        // ignore, just use empty defaults
+      }
+    };
+    fetchPreferences();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Save preferences and then fetch recommendations
+  const handleSaveAndSearch = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      const headers = {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      };
+      const res = await fetch("/v1/api/me/preferences", {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({
+          preferredExperienceLevel: preferences.experienceLevel,
+          preferredPace: preferences.pace,
+          preferredRegion: preferences.region,
+          preferredLanguages: preferences.languages,
+          preferredHikeTypes: preferences.hikeTypes,
+        }),
+      });
+      if (!res.ok) throw new Error("Failed to update preferences");
+      message.success("Preferences saved!");
+      await fetchRecommendations(preferences);
+    } catch (e) {
+      message.error("Failed to update preferences");
+    }
+  };
+
+  if (searchLoading) return <Spin style={{ display: "block", margin: "100px auto" }} />;
 
   return (
     <div style={{ maxWidth: 600, margin: "0 auto", padding: 24 }}>
-      <Card title="Recommendations">
-        {recommendations.length === 0 ? (
-          <Empty description="No recommendations available." />
-        ) : (
+      <PreferencesCard
+        preferences={preferences}
+        onChange={setPreferences}
+        onSearch={handleSaveAndSearch}
+        loading={searchLoading}
+        style={{ maxWidth: 350, margin: '0 auto 24px auto', boxShadow: '0 2px 8px #f0f1f2', borderRadius: 8 }}
+      />
+      {recommendations.length > 0 ? (
+        <Card title="Recommendations">
           <List
             dataSource={recommendations}
             renderItem={user => (
@@ -166,14 +232,20 @@ function RecommendationPage() {
                     }}
                     style={{ fontWeight: 500, fontSize: 16 }}
                   >
-                    {user.firstName || "Unknown"} {user.lastName || ""}
+                    {user.firstName} {user.lastName}
                   </a>
                 </div>
               </List.Item>
             )}
           />
-        )}
-      </Card>
+        </Card>
+      ) : (
+        <div style={{ marginTop: 32, textAlign: 'center', color: '#888', fontSize: 16 }}>
+          <p>No recommendations found with your search criteria.<br />
+          You can change your preferences and try again.<br />
+          <span style={{ fontStyle: 'italic', color: '#52c41a' }}>Flexibility is the key to success in life!</span></p>
+        </div>
+      )}
       <Modal
         open={previewVisible}
         onCancel={() => setPreviewVisible(false)}
