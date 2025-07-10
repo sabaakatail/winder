@@ -2,10 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Card, Button, Spin, message, List, Empty, Modal } from "antd";
 import { useNavigate } from "react-router-dom";
 import Avatar from "./components/Avatar";
-import AboutMeCard from "./components/Profile/AboutMeCard";
-import BioDataCard from "./components/Profile/BioDataCard";
 import UserPreview from "./components/UserPreview";
-import { useEnums } from "./EnumsContext";
 
 function RecommendationPage() {
   const [loading, setLoading] = useState(true);
@@ -17,7 +14,6 @@ function RecommendationPage() {
   const [previewVisible, setPreviewVisible] = useState(false);
   const [previewLoading, setPreviewLoading] = useState(false);
   const navigate = useNavigate();
-  const { enums } = useEnums();
 
   // Fetch recommendations
   const fetchRecommendations = async () => {
@@ -49,6 +45,7 @@ function RecommendationPage() {
 
   useEffect(() => {
     fetchRecommendations();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleDismiss = async (id) => {
