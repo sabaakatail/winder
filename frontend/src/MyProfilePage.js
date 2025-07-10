@@ -14,6 +14,7 @@ import EditAboutModal from "./components/Profile/EditAboutModal";
 import ChangeEmailModal from "./components/Profile/ChangeEmailModal";
 import ChangePasswordModal from "./components/Profile/ChangePasswordModal";
 import EditNameModal from "./components/Profile/EditNameModal";
+import ConnectionsSection from "./components/connections/ConnectionsSection";
 import { z } from "zod";
 
 
@@ -459,6 +460,9 @@ function MyProfilePage() {
           />
         </Col>
       </Row>
+      
+      {/* Connections Section */}
+      <ConnectionsSection />
     </div>
   );
 }

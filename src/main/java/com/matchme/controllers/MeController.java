@@ -107,9 +107,6 @@ public class MeController {
         return ResponseEntity.noContent().build();
     }
     // TODO: Frontend part should:
-    //  1. Clear the JWT and any user data
-    //  2. Clear the user state
-    //  3. Redirect the user to login again
     //  4. Display a success message explaining why they were logged out
 
     @PutMapping(value = "/profile-picture", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

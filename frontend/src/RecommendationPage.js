@@ -138,6 +138,7 @@ function RecommendationPage() {
       }
     };
     fetchPreferences();
+    //TODO: Ask Fabian to explain why this is needed
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
