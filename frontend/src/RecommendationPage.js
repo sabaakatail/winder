@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { Card, Button, Spin, message, List, Empty } from "antd";
+import { Card, Button, Spin, message, List, Empty, Modal } from "antd";
 import { useNavigate } from "react-router-dom";
 import Avatar from "./components/Avatar";
+import AboutMeCard from "./components/Profile/AboutMeCard";
+import BioDataCard from "./components/Profile/BioDataCard";
+import UserPreview from "./components/UserPreview";
+import { useEnums } from "./EnumsContext";
 
 function RecommendationPage() {
   const [loading, setLoading] = useState(true);
@@ -9,7 +13,11 @@ function RecommendationPage() {
   const [dismissing, setDismissing] = useState({});
   const [connecting, setConnecting] = useState({});
   const [requestSent, setRequestSent] = useState({});
+  const [previewUser, setPreviewUser] = useState(null);
+  const [previewVisible, setPreviewVisible] = useState(false);
+  const [previewLoading, setPreviewLoading] = useState(false);
   const navigate = useNavigate();
+  const { enums } = useEnums();
 
   // Fetch recommendations
   const fetchRecommendations = async () => {
@@ -85,6 +93,26 @@ function RecommendationPage() {
     }
   };
 
+  const handlePreview = async (id) => {
+    setPreviewLoading(true);
+    setPreviewVisible(true);
+    try {
+      const token = localStorage.getItem("token");
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      const [profileRes, aboutRes, bioRes] = await Promise.all([
+        fetch(`/v1/api/users/${id}`, { headers }).then((r) => r.json()),
+        fetch(`/v1/api/users/${id}/profile`, { headers }).then((r) => r.json()),
+        fetch(`/v1/api/users/${id}/bio`, { headers }).then((r) => r.json()),
+      ]);
+      setPreviewUser({ profile: profileRes, about: aboutRes, bio: bioRes });
+    } catch (e) {
+      message.error("Failed to load user preview.");
+      setPreviewVisible(false);
+    } finally {
+      setPreviewLoading(false);
+    }
+  };
+
   if (loading) return <Spin style={{ display: "block", margin: "100px auto" }} />;
 
   return (
@@ -116,6 +144,12 @@ function RecommendationPage() {
                           disabled={!!connecting[user.id] || !!dismissing[user.id]}
                         >
                           Dismiss
+                        </Button>,
+                        <Button
+                          onClick={() => handlePreview(user.id)}
+                          disabled={!!connecting[user.id] || !!dismissing[user.id]}
+                        >
+                          Preview
                         </Button>
                       ]
                 }
@@ -143,6 +177,15 @@ function RecommendationPage() {
           />
         )}
       </Card>
+      <Modal
+        open={previewVisible}
+        onCancel={() => setPreviewVisible(false)}
+        footer={null}
+        title="User Preview"
+        width={600}
+      >
+        <UserPreview user={previewUser} loading={previewLoading} />
+      </Modal>
     </div>
   );
 }
