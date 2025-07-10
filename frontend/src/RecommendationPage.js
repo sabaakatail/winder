@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Card, Button, Spin, message, List, Empty } from "antd";
 import { useNavigate } from "react-router-dom";
+import Avatar from "./components/Avatar";
 
 function RecommendationPage() {
   const [loading, setLoading] = useState(true);
@@ -10,6 +11,7 @@ function RecommendationPage() {
   const [requestSent, setRequestSent] = useState({});
   const navigate = useNavigate();
 
+  // Fetch recommendations and then user info for each
   const fetchRecommendations = async () => {
     setLoading(true);
     try {
@@ -18,7 +20,17 @@ function RecommendationPage() {
       const res = await fetch("/v1/api/recommendations", { headers });
       if (!res.ok) throw new Error("Failed to fetch recommendations");
       const ids = await res.json();
-      setRecommendations(ids);
+
+      // Fetch user info for each recommended user
+      const users = await Promise.all(
+        ids.map(async id => {
+          const userRes = await fetch(`/v1/api/users/${id}`, { headers });
+          if (!userRes.ok) return { id, firstName: "Unknown", lastName: "", profilePictureUrl: null };
+          const data = await userRes.json();
+          return { id, ...data };
+        })
+      );
+      setRecommendations(users);
     } catch (e) {
       message.error("Failed to load recommendations. Please log in again.");
       navigate("/login");
@@ -41,7 +53,7 @@ function RecommendationPage() {
         headers,
       });
       if (!res.ok) throw new Error("Failed to dismiss recommendation");
-      setRecommendations((prev) => prev.filter((rid) => rid !== id));
+      setRecommendations((prev) => prev.filter((user) => user.id !== id));
       message.success("Recommendation dismissed");
     } catch (e) {
       message.error("Failed to dismiss recommendation");
@@ -83,32 +95,36 @@ function RecommendationPage() {
         ) : (
           <List
             dataSource={recommendations}
-            renderItem={id => (
+            renderItem={user => (
               <List.Item
                 actions={
-                  requestSent[id]
+                  requestSent[user.id]
                     ? [<span style={{ color: '#52c41a', fontWeight: 500 }}>Request Sent</span>]
                     : [
                         <Button
                           type="primary"
-                          loading={!!connecting[id]}
-                          onClick={() => handleConnect(id)}
-                          disabled={!!connecting[id] || !!dismissing[id]}
+                          loading={!!connecting[user.id]}
+                          onClick={() => handleConnect(user.id)}
+                          disabled={!!connecting[user.id] || !!dismissing[user.id]}
                         >
                           Connect
                         </Button>,
                         <Button
                           danger
-                          loading={!!dismissing[id]}
-                          onClick={() => handleDismiss(id)}
-                          disabled={!!connecting[id] || !!dismissing[id]}
+                          loading={!!dismissing[user.id]}
+                          onClick={() => handleDismiss(user.id)}
+                          disabled={!!connecting[user.id] || !!dismissing[user.id]}
                         >
                           Dismiss
                         </Button>
                       ]
                 }
               >
-                <span>User ID: {id}</span>
+                <Avatar
+                  firstName={user.firstName}
+                  lastName={user.lastName}
+                  profilePictureUrl={user.profilePictureUrl}
+                />
               </List.Item>
             )}
           />
