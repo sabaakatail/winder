@@ -2,10 +2,6 @@ import React from "react";
 import { Card, Button, Form, Select } from "antd";
 import { useEnums } from "../EnumsContext";
 
-function getDisplayName(name, enumOptions) {
-  return enumOptions.find((opt) => opt.name === name)?.displayName || name || "-";
-}
-
 function PreferencesCard({ preferences, onChange, onSearch, loading }) {
   const { enums } = useEnums();
   const [form] = Form.useForm();

@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { Card, Button, Spin, message, List, Empty, Modal } from "antd";
+import { Card, Button, Spin, message, List, Modal } from "antd";
 import { useNavigate } from "react-router-dom";
 import Avatar from "./components/Avatar";
 import UserPreview from "./components/UserPreview";
 import PreferencesCard from "./components/PreferencesCard";
 
 function RecommendationPage() {
-  const [loading, setLoading] = useState(true);
   const [recommendations, setRecommendations] = useState([]);
   const [dismissing, setDismissing] = useState({});
   const [connecting, setConnecting] = useState({});
@@ -21,7 +20,6 @@ function RecommendationPage() {
   // Fetch recommendations (now only on search)
   const fetchRecommendations = async (prefs) => {
     setSearchLoading(true);
-    setLoading(true);
     try {
       const token = localStorage.getItem("token");
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
@@ -52,7 +50,6 @@ function RecommendationPage() {
       message.error("Failed to load recommendations. Please log in again.");
       navigate("/login");
     } finally {
-      setLoading(false);
       setSearchLoading(false);
     }
   };

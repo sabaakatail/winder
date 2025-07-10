@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Row, Col, Card, Spin, message, Modal, Button, Form, Select, Checkbox, Input, DatePicker } from "antd";
+import { Row, Col, Spin, message, Button } from "antd";
 import { useNavigate } from "react-router-dom";
 import { useEnums } from "./EnumsContext";
 import { bioSchema } from "./schemas/bioSchema";
@@ -9,6 +9,11 @@ import dayjs from "dayjs";
 import ProfilePictureCard from "./components/Profile/ProfilePictureCard";
 import AboutMeCard from "./components/Profile/AboutMeCard";
 import BioDataCard from "./components/Profile/BioDataCard";
+import EditBioModal from "./components/Profile/EditBioModal";
+import EditAboutModal from "./components/Profile/EditAboutModal";
+import ChangeEmailModal from "./components/Profile/ChangeEmailModal";
+import ChangePasswordModal from "./components/Profile/ChangePasswordModal";
+import EditNameModal from "./components/Profile/EditNameModal";
 import { z } from "zod";
 
 
@@ -391,237 +396,67 @@ function MyProfilePage() {
         <Col xs={24} md={16}>
           <AboutMeCard about={about} enums={enums} onEdit={openEditAboutModal} />
           <BioDataCard bio={bio} enums={enums} onEdit={openEditModal} />
-          <Modal
-            title="Edit Bio Data"
-            open={editModalVisible}
+          
+          <EditBioModal
+            visible={editModalVisible}
             onCancel={() => setEditModalVisible(false)}
-            footer={null}
-            destroyOnHidden
-          >
-            <Form
-              layout="vertical"
-              onFinish={handleEditSubmit}
-            >
-              <Form.Item
-                label="Experience Level"
-                validateStatus={bioErrors.ownExperienceLevel ? "error" : ""}
-                help={bioErrors.ownExperienceLevel?.message || ""}
-              >
-                <Select
-                  value={watch("ownExperienceLevel")}
-                  onChange={(val) => setValue("ownExperienceLevel", val)}
-                  placeholder="Select Experience Level"
-                >
-                  {enums.experienceLevels.map((opt) => (
-                    <Select.Option key={opt.name} value={opt.name}>
-                      {opt.displayName}
-                    </Select.Option>
-                  ))}
-                </Select>
-              </Form.Item>
-              <Form.Item
-                label="Pace"
-                validateStatus={bioErrors.ownPace ? "error" : ""}
-                help={bioErrors.ownPace?.message || ""}
-              >
-                <Select
-                  value={watch("ownPace")}
-                  onChange={(val) => setValue("ownPace", val)}
-                  placeholder="Select Pace"
-                >
-                  {enums.paceOptions.map((opt) => (
-                    <Select.Option key={opt.name} value={opt.name}>
-                      {opt.displayName}
-                    </Select.Option>
-                  ))}
-                </Select>
-              </Form.Item>
-              <Form.Item
-                label="Region"
-                validateStatus={bioErrors.ownRegion ? "error" : ""}
-                help={bioErrors.ownRegion?.message || ""}
-              >
-                <Select
-                  value={watch("ownRegion")}
-                  onChange={(val) => setValue("ownRegion", val)}
-                  placeholder="Select Region"
-                >
-                  {enums.regionOptions.map((opt) => (
-                    <Select.Option key={opt.name} value={opt.name}>
-                      {opt.displayName}
-                    </Select.Option>
-                  ))}
-                </Select>
-              </Form.Item>
-              <Form.Item
-                label="Languages"
-                validateStatus={bioErrors.ownLanguages ? "error" : ""}
-                help={bioErrors.ownLanguages?.message || ""}
-              >
-                <Checkbox.Group
-                  options={enums.languageOptions.map((opt) => ({
-                    label: opt.displayName,
-                    value: opt.name,
-                  }))}
-                  value={watch("ownLanguages")}
-                  onChange={(vals) => setValue("ownLanguages", vals)}
-                />
-              </Form.Item>
-              <Form.Item
-                label="Hike Types"
-                validateStatus={bioErrors.ownHikeTypes ? "error" : ""}
-                help={bioErrors.ownHikeTypes?.message || ""}
-              >
-                <Checkbox.Group
-                  options={enums.hikeTypeOptions.map((opt) => ({
-                    label: opt.displayName,
-                    value: opt.name,
-                  }))}
-                  value={watch("ownHikeTypes")}
-                  onChange={(vals) => setValue("ownHikeTypes", vals)}
-                />
-              </Form.Item>
-              <Form.Item>
-                <Button type="primary" htmlType="submit" loading={loading} block>
-                  Save
-                </Button>
-              </Form.Item>
-            </Form>
-          </Modal>
-          <Modal
-            title="Edit About Me & Contact"
-            open={editAboutModalVisible}
+            onSubmit={handleEditSubmit}
+            enums={enums}
+            loading={loading}
+            bioErrors={bioErrors}
+            watch={watch}
+            setValue={setValue}
+          />
+          
+          <EditAboutModal
+            visible={editAboutModalVisible}
             onCancel={() => setEditAboutModalVisible(false)}
-            footer={null}
-            destroyOnHidden
-          >
-            <Form layout="vertical" onFinish={handleEditAboutSubmit}>
-              <Form.Item label="About Me">
-                <Input.TextArea
-                  value={aboutMeValue}
-                  onChange={e => setAboutMeValue(e.target.value)}
-                  placeholder="Tell us about yourself"
-                />
-              </Form.Item>
-              <Form.Item label="Birth Date" validateStatus={birthDateError ? "error" : ""} help={birthDateError}>
-                <DatePicker
-                  value={birthDateValue}
-                  onChange={handleBirthDateChange}
-                  format="YYYY-MM-DD"
-                  style={{ width: "100%" }}
-                  allowClear
-                />
-              </Form.Item>
-              <Form.Item label="Gender">
-                <Select
-                  value={genderValue}
-                  onChange={val => setGenderValue(val)}
-                  placeholder="Select Gender"
-                >
-                  {enums.genderOptions.map(opt => (
-                    <Select.Option key={opt.name} value={opt.name}>
-                      {opt.displayName}
-                    </Select.Option>
-                  ))}
-                </Select>
-              </Form.Item>
-              <Form.Item>
-                <Button type="primary" htmlType="submit" loading={loading} block>
-                  Save
-                </Button>
-              </Form.Item>
-            </Form>
-          </Modal>
-          <Modal
-            title="Change Email"
-            open={emailModalVisible}
+            onSubmit={handleEditAboutSubmit}
+            aboutMeValue={aboutMeValue}
+            setAboutMeValue={setAboutMeValue}
+            birthDateValue={birthDateValue}
+            onBirthDateChange={handleBirthDateChange}
+            birthDateError={birthDateError}
+            genderValue={genderValue}
+            setGenderValue={setGenderValue}
+            enums={enums}
+            loading={loading}
+          />
+          
+          <ChangeEmailModal
+            visible={emailModalVisible}
             onCancel={() => { setEmailModalVisible(false); setNewEmail(""); setEmailError({}); setEmailPassword(""); }}
-            footer={null}
-            destroyOnHidden
-          >
-            <Form layout="vertical" onFinish={handleEmailChange}>
-              <Form.Item label="Current Email">
-                <Input value={about?.email || ""} disabled />
-              </Form.Item>
-              <Form.Item
-                label="New Email"
-                validateStatus={emailError.newEmail ? "error" : ""}
-                help={emailError.newEmail || ""}
-              >
-                <Input
-                  value={newEmail}
-                  onChange={e => setNewEmail(e.target.value)}
-                  placeholder="Enter new email address"
-                  type="email"
-                />
-              </Form.Item>
-              <Form.Item
-                label="Existing Password For Confirmation"
-                validateStatus={emailError.password ? "error" : ""}
-                help={emailError.password || ""}
-              >
-                <Input.Password
-                  value={emailPassword}
-                  onChange={e => setEmailPassword(e.target.value)}
-                  placeholder="Enter your password"
-                />
-              </Form.Item>
-              {emailError.general && (
-                <div style={{ color: 'red', marginBottom: 8, textAlign: 'center' }}>{emailError.general}</div>
-              )}
-              <Form.Item>
-                <Button type="primary" htmlType="submit" block>
-                  Update Email
-                </Button>
-              </Form.Item>
-              <div style={{ color: '#555', marginTop: 8, textAlign: 'center', fontSize: 13 }}>
-                Upon successful update of email, you will be logged out. You should then log back in with your new email address.
-              </div>
-            </Form>
-          </Modal>
-          <Modal
-            title="Change Password"
-            open={passwordModalVisible}
+            onSubmit={handleEmailChange}
+            currentEmail={about?.email}
+            newEmail={newEmail}
+            setNewEmail={setNewEmail}
+            emailPassword={emailPassword}
+            setEmailPassword={setEmailPassword}
+            emailError={emailError}
+          />
+          
+          <ChangePasswordModal
+            visible={passwordModalVisible}
             onCancel={() => { setPasswordModalVisible(false); setCurrentPassword(""); setNewPassword(""); setPasswordError({}); }}
-            footer={null}
-            destroyOnHidden
-          >
-            <Form layout="vertical" onFinish={handlePasswordChange}>
-              <Form.Item
-                label="Current Password"
-                validateStatus={passwordError.currentPassword ? "error" : ""}
-                help={passwordError.currentPassword || ""}
-              >
-                <Input.Password
-                  value={currentPassword}
-                  onChange={e => setCurrentPassword(e.target.value)}
-                  placeholder="Enter your current password"
-                />
-              </Form.Item>
-              <Form.Item
-                label="New Password"
-                validateStatus={passwordError.newPassword ? "error" : ""}
-                help={passwordError.newPassword || ""}
-              >
-                <Input.Password
-                  value={newPassword}
-                  onChange={e => setNewPassword(e.target.value)}
-                  placeholder="Enter your new password"
-                />
-              </Form.Item>
-              {passwordError.general && (
-                <div style={{ color: 'red', marginBottom: 8, textAlign: 'center' }}>{passwordError.general}</div>
-              )}
-              <Form.Item>
-                <Button type="primary" htmlType="submit" block>
-                  Update Password
-                </Button>
-              </Form.Item>
-              <div style={{ color: '#555', marginTop: 8, textAlign: 'center', fontSize: 13 }}>
-                Upon successful update of password, you will be logged out. You should then log back in with your new password.
-              </div>
-            </Form>
-          </Modal>
+            onSubmit={handlePasswordChange}
+            currentPassword={currentPassword}
+            setCurrentPassword={setCurrentPassword}
+            newPassword={newPassword}
+            setNewPassword={setNewPassword}
+            passwordError={passwordError}
+          />
+          
+          <EditNameModal
+            visible={editNameModalVisible}
+            onCancel={() => setEditNameModalVisible(false)}
+            onSubmit={handleNameSubmit}
+            firstName={firstName}
+            setFirstName={setFirstName}
+            lastName={lastName}
+            setLastName={setLastName}
+            nameError={nameError}
+            loading={submittingName}
+          />
         </Col>
       </Row>
     </div>
