@@ -1,6 +1,7 @@
 import React from 'react';
-import { List, Avatar, Button, Card } from 'antd';
-import { UserOutlined, DisconnectOutlined } from '@ant-design/icons';
+import { List, Button, Card } from 'antd';
+import { DisconnectOutlined } from '@ant-design/icons';
+import Avatar from '../Avatar';
 
 function ConnectionsList({ connections, onDisconnect, loading }) {
   return (
@@ -8,27 +9,31 @@ function ConnectionsList({ connections, onDisconnect, loading }) {
       <List
         loading={loading}
         dataSource={connections}
-        renderItem={(connectionId) => (
+        renderItem={(connection) => (
           <List.Item
             actions={[
               <Button 
                 danger 
                 size="small"
                 icon={<DisconnectOutlined />}
-                onClick={() => onDisconnect(connectionId)}
+                onClick={() => onDisconnect(connection.id)}
               >
                 Remove
               </Button>
             ]}
           >
             <List.Item.Meta
-              avatar={<Avatar icon={<UserOutlined />} />}
-              title={`User ${connectionId}`}
-              description="Connected"
+              avatar={
+                <Avatar 
+                  firstName={connection.firstName}
+                  lastName={connection.lastName}
+                  profilePictureUrl={connection.profilePictureUrl}
+                  userId={connection.id}
+                  linkToProfile={true}
+                />
+              }
+            
             />
-            {/* Note: Backend only returns user IDs for connections. 
-                To show names and pictures, we'd need the backend to return 
-                more detailed user information or make additional API calls. */}
           </List.Item>
         )}
       />

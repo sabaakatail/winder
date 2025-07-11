@@ -215,24 +215,13 @@ function RecommendationPage() {
                       ]
                 }
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                  <Avatar
-                    firstName={user.firstName}
-                    lastName={user.lastName}
-                    profilePictureUrl={user.profilePictureUrl}
-                    hideName
-                  />
-                  <a
-                    href={"/user/" + user.id}
-                    onClick={e => {
-                      e.preventDefault();
-                      navigate(`/user/${user.id}`);
-                    }}
-                    style={{ fontWeight: 500, fontSize: 16 }}
-                  >
-                    {user.firstName} {user.lastName}
-                  </a>
-                </div>
+                <Avatar
+                  firstName={user.firstName}
+                  lastName={user.lastName}
+                  profilePictureUrl={user.profilePictureUrl}
+                  userId={user.id}
+                  linkToProfile={true}
+                />
               </List.Item>
             )}
           />

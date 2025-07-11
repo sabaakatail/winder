@@ -19,7 +19,24 @@ export function useConnections() {
         fetch("/v1/api/connections/sent", { headers })
       ]);
 
-      if (connectionsRes.ok) setConnections(await connectionsRes.json());
+      // Fetch connection user details
+      if (connectionsRes.ok) {
+        const connectionIds = await connectionsRes.json();
+        const connectionsWithDetails = await Promise.all(
+          connectionIds.map(async id => {
+            try {
+              const userRes = await fetch(`/v1/api/users/${id}`, { headers });
+              if (!userRes.ok) return { id, firstName: "Unknown", lastName: "User", profilePictureUrl: null };
+              const userData = await userRes.json();
+              return { id, ...userData };
+            } catch (e) {
+              return { id, firstName: "Unknown", lastName: "User", profilePictureUrl: null };
+            }
+          })
+        );
+        setConnections(connectionsWithDetails);
+      }
+      
       if (incomingRes.ok) setIncomingRequests(await incomingRes.json());
       if (outgoingRes.ok) setOutgoingRequests(await outgoingRes.json());
     } catch (error) {

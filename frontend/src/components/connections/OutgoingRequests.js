@@ -16,11 +16,11 @@ function OutgoingRequests({ requests, loading }) {
                   firstName={request.recipientFirstName}
                   lastName={request.recipientLastName}
                   profilePictureUrl={request.recipientProfilePictureUrl}
-                  hideName={true}
+                  userId={request.recipientId}
+                  linkToProfile={true}
                 />
               }
-              title={`${request.recipientFirstName} ${request.recipientLastName}`}
-              description="Request sent"
+          
             />
           </List.Item>
         )}

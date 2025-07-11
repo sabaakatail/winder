@@ -1,7 +1,16 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 
-function Avatar({ firstName, lastName, profilePictureUrl, hideName }) {
+function Avatar({ firstName, lastName, profilePictureUrl, hideName, userId, linkToProfile = false }) {
+  const navigate = useNavigate();
   const displayName = [firstName, lastName].filter(Boolean).join(" ") || "Unknown";
+  
+  const handleNameClick = (e) => {
+    if (linkToProfile && userId) {
+      e.preventDefault();
+      navigate(`/user/${userId}`);
+    }
+  };
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
       {profilePictureUrl ? (
@@ -28,9 +37,30 @@ function Avatar({ firstName, lastName, profilePictureUrl, hideName }) {
         </div>
       )}
       {!hideName && (
-        <span style={{ fontWeight: 500 }}>
-          {displayName}
-        </span>
+        linkToProfile && userId ? (
+          <a
+            href={`/user/${userId}`}
+            onClick={handleNameClick}
+            style={{ 
+              fontWeight: 500,
+              color: "#1890ff",
+              textDecoration: "none",
+              cursor: "pointer"
+            }}
+            onMouseEnter={(e) => {
+              e.target.style.textDecoration = "underline";
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.textDecoration = "none";
+            }}
+          >
+            {displayName}
+          </a>
+        ) : (
+          <span style={{ fontWeight: 500 }}>
+            {displayName}
+          </span>
+        )
       )}
     </div>
   );
