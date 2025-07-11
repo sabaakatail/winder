@@ -14,6 +14,8 @@ import EditAboutModal from "./components/Profile/EditAboutModal";
 import ChangeEmailModal from "./components/Profile/ChangeEmailModal";
 import ChangePasswordModal from "./components/Profile/ChangePasswordModal";
 import EditNameModal from "./components/Profile/EditNameModal";
+import LogoutButton from "./components/LogoutButton";
+
 import { z } from "zod";
 
 
@@ -76,8 +78,7 @@ function MyProfilePage() {
       setAbout(aboutRes);
       setBio(bioRes);
     } catch (e) {
-      message.error("Failed to load profile data. Please log in again.");
-      navigate("/login");
+      message.error("Failed to load profile data.");
     } finally {
       setLoading(false);
     }
@@ -85,7 +86,7 @@ function MyProfilePage() {
 
   useEffect(() => {
     fetchAll();
-  }, [navigate]);
+  }, []);
 
   // Handler to open modal and prefill form
   const openEditModal = () => {
@@ -375,25 +376,16 @@ function MyProfilePage() {
             onEditName={() => setEditNameModalVisible(true)}
           />
           <div style={{ textAlign: "center", marginTop: 16 }}>
-            <Button type="default" style={{ marginRight: 8, marginTop: 8 }} onClick={() => navigate("/connections")}>
-              My Connections
-            </Button>
+          
             <Button type="default" style={{ marginRight: 8, marginTop: 8 }} onClick={() => setEmailModalVisible(true)}>
               Change Email
             </Button>
             <Button type="default" style={{ marginTop: 8 }} onClick={() => setPasswordModalVisible(true)}>
               Change Password
             </Button>
-            <Button type="primary" danger style={{ marginTop: 16, display: "block", width: "100%" }}
-              onClick={() => {
-                localStorage.removeItem("token");
-                localStorage.removeItem("user");
-                sessionStorage.clear();
-                navigate("/login", { replace: true });
-              }}
-            >
-              Log Out
-            </Button>
+            <LogoutButton 
+              style={{ marginTop: 16, display: "block", width: "100%" }}
+            />
           </div>
         </Col>
         <Col xs={24} md={16}>

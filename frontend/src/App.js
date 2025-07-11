@@ -1,21 +1,27 @@
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import RegisterPage from "./RegisterPage";
 import LoginPage from "./LoginPage";
+import Dashboard from "./Dashboard";
 import MyProfilePage from "./MyProfilePage";
 import MyConnections from "./MyConnections";
 import RecommendationPage from "./RecommendationPage";
 import UserPage from "./UserPage";
+import Layout from "./components/Layout";
 
 function App() {
   return (
     <Router>
       <Routes>
+        {/* Public routes without navigation */}
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/me" element={<MyProfilePage />} />
-        <Route path="/connections" element={<MyConnections />} />
-        <Route path="/recommendations" element={<RecommendationPage />} />
-        <Route path="/user/:id" element={<UserPage />} />
+        
+        {/* Protected routes with navigation */}
+        <Route path="/dashboard" element={<Layout><Dashboard /></Layout>} />
+        <Route path="/me" element={<Layout><MyProfilePage /></Layout>} />
+        <Route path="/connections" element={<Layout><MyConnections /></Layout>} />
+        <Route path="/recommendations" element={<Layout><RecommendationPage /></Layout>} />
+        <Route path="/user/:id" element={<Layout><UserPage /></Layout>} />
       </Routes>
     </Router>
   );

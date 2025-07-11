@@ -22,7 +22,7 @@ function LoginPage() {
           localStorage.setItem("token", data.token);
         }
         message.success("Login successful!");
-        navigate("/me");
+        navigate("/dashboard");
       } else {
         const err = await response.json();
         setError(err.message || "Login failed. Please try again.");
