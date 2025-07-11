@@ -33,14 +33,14 @@ function IncomingRequests({ requests, onAccept, onReject, loading }) {
             <List.Item.Meta
               avatar={
                 <Avatar 
-                  firstName={request.recipientFirstName}
-                  lastName={request.recipientLastName}
-                  profilePictureUrl={request.recipientProfilePictureUrl}
-                  userId={request.recipientId}
+                  firstName={request.requesterFirstName}
+                  lastName={request.requesterLastName}
+                  profilePictureUrl={request.requesterProfilePictureUrl}
+                  userId={request.requesterId}
                   linkToProfile={true}
                 />
               }
-          
+            
             />
           </List.Item>
         )}
