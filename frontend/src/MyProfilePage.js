@@ -14,7 +14,7 @@ import EditAboutModal from "./components/Profile/EditAboutModal";
 import ChangeEmailModal from "./components/Profile/ChangeEmailModal";
 import ChangePasswordModal from "./components/Profile/ChangePasswordModal";
 import EditNameModal from "./components/Profile/EditNameModal";
-import LogoutButton from "./components/LogoutButton";
+
 
 import { z } from "zod";
 
@@ -383,9 +383,7 @@ function MyProfilePage() {
             <Button type="default" style={{ marginTop: 8 }} onClick={() => setPasswordModalVisible(true)}>
               Change Password
             </Button>
-            <LogoutButton 
-              style={{ marginTop: 16, display: "block", width: "100%" }}
-            />
+          
           </div>
         </Col>
         <Col xs={24} md={16}>
