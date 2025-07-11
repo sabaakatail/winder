@@ -16,6 +16,7 @@ import {
 import dayjs from "dayjs";
 import "antd/dist/reset.css";
 import { useEnums } from "./EnumsContext";
+import { Link } from "react-router-dom";
 
 const { Option } = Select;
 const { Title } = Typography;
@@ -59,7 +60,7 @@ function RegisterPage() {
         body: JSON.stringify(data),
       });
       if (response.ok) {
-        setSuccessMessage("Registration successful! You can now log in.");
+        setSuccessMessage("Registration successful!");
       } else if (response.status === 409) {
         const err = await response.json();
         setEmailExistsError(err.message || "Email already exists");
@@ -273,14 +274,31 @@ function RegisterPage() {
             />
           </Form.Item>
           <Form.Item>
-            <Button type="primary" htmlType="submit" loading={loading} block>
+            <Button type="primary" htmlType="submit" loading={loading} block style={{
+                  backgroundColor: "#667eea",
+                  borderColor: "#667eea"
+                }}>
               Register
             </Button>
           </Form.Item>
         </Form>
         {successMessage && (
-          <div style={{ marginTop: '20px', color: 'green', textAlign: 'center' }}>
-            {successMessage}
+          <div style={{ marginTop: '20px', textAlign: 'center' }}>
+            <div style={{ color: 'green', marginBottom: '16px', fontSize: '16px' }}>
+              {successMessage}
+            </div>
+            <Link to="/login">
+              <Button 
+                type="primary" 
+                size="large"
+                style={{
+                  backgroundColor: "#667eea",
+                  borderColor: "#667eea"
+                }}
+              >
+                Proceed to Login
+              </Button>
+            </Link>
           </div>
         )}
       </div>
