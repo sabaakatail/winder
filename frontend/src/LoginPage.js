@@ -93,7 +93,17 @@ function LoginPage() {
             <Input.Password placeholder="Password" size="large" />
           </Form.Item>
           <Form.Item>
-            <Button type="primary" htmlType="submit" loading={loading} block size="large">
+            <Button 
+              type="primary" 
+              htmlType="submit" 
+              loading={loading} 
+              block 
+              size="large"
+              style={{
+                backgroundColor: "#667eea",
+                borderColor: "#667eea"
+              }}
+            >
               Login
             </Button>
           </Form.Item>
