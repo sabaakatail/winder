@@ -14,7 +14,6 @@ import EditAboutModal from "./components/Profile/EditAboutModal";
 import ChangeEmailModal from "./components/Profile/ChangeEmailModal";
 import ChangePasswordModal from "./components/Profile/ChangePasswordModal";
 import EditNameModal from "./components/Profile/EditNameModal";
-import ConnectionsSection from "./components/connections/ConnectionsSection";
 import { z } from "zod";
 
 
@@ -376,6 +375,9 @@ function MyProfilePage() {
             onEditName={() => setEditNameModalVisible(true)}
           />
           <div style={{ textAlign: "center", marginTop: 16 }}>
+            <Button type="default" style={{ marginRight: 8, marginTop: 8 }} onClick={() => navigate("/connections")}>
+              My Connections
+            </Button>
             <Button type="default" style={{ marginRight: 8, marginTop: 8 }} onClick={() => setEmailModalVisible(true)}>
               Change Email
             </Button>
@@ -460,9 +462,6 @@ function MyProfilePage() {
           />
         </Col>
       </Row>
-      
-      {/* Connections Section */}
-      <ConnectionsSection />
     </div>
   );
 }
