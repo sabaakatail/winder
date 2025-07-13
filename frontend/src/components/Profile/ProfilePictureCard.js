@@ -20,12 +20,45 @@ function ProfilePictureCard({ profile, onEdit, onDelete, loading, onEditName }) 
   return (
     <Card title="Profile Picture & Name">
       <div style={{ position: "relative", textAlign: "center" }}>
+        <div style={{ display: "flex", justifyContent: "center", gap: 8, marginBottom: 16 }}>
+          <Tooltip title="Edit picture">
+            <Button
+              icon={<EditOutlined />}
+              size="small"
+              onClick={handleEditClick}
+              loading={loading}
+            >
+              Edit Picture
+            </Button>
+          </Tooltip>
+          {profile?.profilePictureUrl && (
+            <Tooltip title="Delete picture">
+              <Button
+                icon={<DeleteOutlined />}
+                size="small"
+                danger
+                onClick={onDelete}
+                loading={loading}
+              >
+                Delete
+              </Button>
+            </Tooltip>
+          )}
+        </div>
+        
         <div style={{ display: "inline-block", position: "relative" }}>
           {profile?.profilePictureUrl ? (
             <img
               src={profile.profilePictureUrl}
               alt="Profile"
-              style={{ width: 120, borderRadius: "50%", marginBottom: 16 }}
+              style={{ 
+                width: 120, 
+                height: 120, 
+                borderRadius: "50%", 
+                marginBottom: 16,
+                objectFit: "cover",
+                border: "3px solid #f0f0f0"
+              }}
             />
           ) : (
             <div
@@ -33,40 +66,20 @@ function ProfilePictureCard({ profile, onEdit, onDelete, loading, onEditName }) 
                 width: 120,
                 height: 120,
                 borderRadius: "50%",
-                background: "#eee",
+              
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 fontSize: 48,
-                color: "#bbb",
+                color: "white",
                 margin: "0 auto 16px auto",
+                border: "3px solid #f0f0f0",
+                boxShadow: "0 2px 8px rgba(0,0,0,0.1)"
               }}
             >
               <span role="img" aria-label="avatar">👤</span>
             </div>
           )}
-          {/* Overlay buttons */}
-          <div style={{ position: "absolute", top: 8, right: 8, display: "flex", gap: 4 }}>
-            <Tooltip title="Edit picture">
-              <Button
-                icon={<EditOutlined />}
-                size="small"
-                onClick={handleEditClick}
-                loading={loading}
-              />
-            </Tooltip>
-            {profile?.profilePictureUrl && (
-              <Tooltip title="Delete picture">
-                <Button
-                  icon={<DeleteOutlined />}
-                  size="small"
-                  danger
-                  onClick={onDelete}
-                  loading={loading}
-                />
-              </Tooltip>
-            )}
-          </div>
           <input
             type="file"
             accept="image/*"
@@ -95,7 +108,3 @@ function ProfilePictureCard({ profile, onEdit, onDelete, loading, onEditName }) 
 }
 
 export default ProfilePictureCard;
-
-//TODO: Fix the avatar display when no picture is set
-//TODO: Move the edit/delete buttons above the image or somewhere else so the pic is not covered
-//TODO: Consider changing the PUT for this to PATCH if only the name is being updated - in case image transmission is heavy
