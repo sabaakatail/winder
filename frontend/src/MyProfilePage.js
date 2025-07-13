@@ -324,13 +324,12 @@ function MyProfilePage() {
         "Content-Type": "application/json",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       };
-      const response = await fetch("/v1/api/me/", {
+      const response = await fetch("/v1/api/me/name", {
         method: "PUT",
         headers,
         body: JSON.stringify({
           firstName: firstName.trim(),
-          lastName: lastName.trim(),
-          profilePictureUrl: profile?.profilePictureUrl || null
+          lastName: lastName.trim()
         }),
       });
       if (!response.ok) throw new Error("Failed to update name");

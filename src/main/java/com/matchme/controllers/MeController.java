@@ -10,7 +10,8 @@ import org.springframework.web.bind.annotation.*;
 
 import com.matchme.dto.MyAboutMeResponseDTO;
 import com.matchme.dto.UserBioDataDTO;
-import com.matchme.dto.UserNamePictureDTO;
+import com.matchme.dto.UserNameDTO;
+import com.matchme.dto.UserNameResponseDTO;
 import com.matchme.dto.UserPreferenceDTO;
 import com.matchme.entities.Profile;
 import com.matchme.services.ProfileService;
@@ -71,11 +72,11 @@ public class MeController {
         return PreferenceResponseDTO.fromProfile(profile);
     }
 
-    @PutMapping("/")
-    public NamePictureResponseDTO updateCurrentUserNamePicture(@Valid @RequestBody UserNamePictureDTO userNamePictureDTO) {
+    @PutMapping("/name")
+    public UserNameResponseDTO updateCurrentUserName(@Valid @RequestBody UserNameDTO userNameDTO) {
         Long userId = getCurrentUserId();
-        Profile profile = profileService.updateUserNamePicture(userId, userNamePictureDTO);
-        return NamePictureResponseDTO.fromProfile(profile);
+        Profile profile = profileService.updateUserName(userId, userNameDTO);
+        return UserNameResponseDTO.fromProfile(profile);
     }
 
     @PutMapping("/bio")

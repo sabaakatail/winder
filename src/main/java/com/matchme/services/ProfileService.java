@@ -12,7 +12,7 @@ import com.matchme.repositories.ProfileRepository;
 import com.matchme.dto.RegisterDTO;
 import com.matchme.dto.UserPreferenceDTO;
 import com.matchme.dto.UserBioDataDTO;
-import com.matchme.dto.UserNamePictureDTO;
+import com.matchme.dto.UserNameDTO;
 import com.matchme.dto.UserAboutMeDTO;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -84,14 +84,13 @@ public class ProfileService {
         return profileRepository.save(profile);
     }
 
-    // Update username and picture
+    // Update user name only
     @Transactional
-    public Profile updateUserNamePicture(Long id, UserNamePictureDTO dto) {
+    public Profile updateUserName(Long id, UserNameDTO dto) {
         Profile profile = profileRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Profile not found with id: " + id));
         profile.setFirstName(dto.getFirstName());
         profile.setLastName(dto.getLastName());
-        profile.setProfilePictureUrl(dto.getProfilePictureUrl());
         this.updateProfileCompletionStatus(profile);
         return profileRepository.save(profile);
     }
