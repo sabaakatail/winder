@@ -15,11 +15,13 @@ function RecommendationPage() {
   const [previewLoading, setPreviewLoading] = useState(false);
   const [preferences, setPreferences] = useState({});
   const [searchLoading, setSearchLoading] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
   const navigate = useNavigate();
 
-  // Fetch recommendations (now only on search)
+  // Fetch recommendations 
   const fetchRecommendations = async (prefs) => {
     setSearchLoading(true);
+    setHasSearched(true);
     try {
       const token = localStorage.getItem("token");
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
@@ -227,11 +229,13 @@ function RecommendationPage() {
           />
         </Card>
       ) : (
-        <div style={{ marginTop: 32, textAlign: 'center', color: '#888', fontSize: 16 }}>
-          <p>No recommendations found with your search criteria.<br />
-          You can change your preferences and try again.<br />
-          <span style={{ fontStyle: 'italic', color: '#52c41a' }}>Flexibility is the key to success in life!</span></p>
-        </div>
+        hasSearched && (
+          <div style={{ marginTop: 32, textAlign: 'center', color: '#888', fontSize: 16 }}>
+            <p>No recommendations found with your search criteria.<br />
+            You can change your preferences and try again.<br />
+            <span style={{ fontStyle: 'italic', color: '#52c41a' }}>Flexibility is the key to success in life!</span></p>
+          </div>
+        )
       )}
       <Modal
         open={previewVisible}
