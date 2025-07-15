@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
-import { Row, Col, Card, Spin, message } from "antd";
+import { Row, Col, Card, Spin, message, Space } from "antd";
 import { useParams, useNavigate } from "react-router-dom";
 import Avatar from "./components/Avatar";
 import AboutMeCard from "./components/Profile/AboutMeCard";
 import BioDataCard from "./components/Profile/BioDataCard";
+import MessageButton from "./components/messaging/MessageButton";
 import { useEnums } from "./EnumsContext";
 
 function UserPage() {
@@ -46,11 +47,22 @@ function UserPage() {
       <Row gutter={[24, 24]}>
         <Col xs={24} md={8}>
           <Card>
-            <Avatar
-              firstName={profile?.firstName}
-              lastName={profile?.lastName}
-              profilePictureUrl={profile?.profilePictureUrl}
-            />
+            <div style={{ textAlign: "center" }}>
+              <Avatar
+                firstName={profile?.firstName}
+                lastName={profile?.lastName}
+                profilePictureUrl={profile?.profilePictureUrl}
+              />
+              <div style={{ marginTop: 16 }}>
+                <Space>
+                  <MessageButton 
+                    userId={id}
+                    userName={`${profile?.firstName} ${profile?.lastName}`}
+                    type="primary"
+                  />
+                </Space>
+              </div>
+            </div>
           </Card>
         </Col>
         <Col xs={24} md={16}>

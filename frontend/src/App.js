@@ -7,22 +7,25 @@ import MyConnections from "./MyConnections";
 import RecommendationPage from "./RecommendationPage";
 import UserPage from "./UserPage";
 import Layout from "./components/Layout";
+import MessagingProvider from "./components/messaging/MessagingProvider";
 
 function App() {
   return (
     <Router>
-      <Routes>
-        {/* Public routes without navigation */}
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        
-        {/* Protected routes with navigation */}
-        <Route path="/dashboard" element={<Layout><Dashboard /></Layout>} />
-        <Route path="/me" element={<Layout><MyProfilePage /></Layout>} />
-        <Route path="/connections" element={<Layout><MyConnections /></Layout>} />
-        <Route path="/recommendations" element={<Layout><RecommendationPage /></Layout>} />
-        <Route path="/user/:id" element={<Layout><UserPage /></Layout>} />
-      </Routes>
+      <MessagingProvider>
+        <Routes>
+          {/* Public routes without navigation */}
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          
+          {/* Protected routes with navigation */}
+          <Route path="/dashboard" element={<Layout><Dashboard /></Layout>} />
+          <Route path="/me" element={<Layout><MyProfilePage /></Layout>} />
+          <Route path="/connections" element={<Layout><MyConnections /></Layout>} />
+          <Route path="/recommendations" element={<Layout><RecommendationPage /></Layout>} />
+          <Route path="/user/:id" element={<Layout><UserPage /></Layout>} />
+        </Routes>
+      </MessagingProvider>
     </Router>
   );
 }
