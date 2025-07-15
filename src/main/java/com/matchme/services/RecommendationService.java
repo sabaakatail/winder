@@ -22,11 +22,14 @@ public class RecommendationService {
     private final ProfileRepository profileRepository;
     private final DismissalRepository dismissalRepository;
     private final ConnectionRepository connectionRepository;
+    private final ConnectionService connectionService;
 
-    public RecommendationService(ProfileRepository profileRepository, DismissalRepository dismissalRepository, ConnectionRepository connectionRepository) {
+    public RecommendationService(ProfileRepository profileRepository, DismissalRepository dismissalRepository, 
+                               ConnectionRepository connectionRepository, ConnectionService connectionService) {
         this.profileRepository = profileRepository;
         this.dismissalRepository = dismissalRepository;
         this.connectionRepository = connectionRepository;
+        this.connectionService = connectionService;
     }
 
     public List<Long> getRecommendations(Long userId) {
@@ -58,9 +61,23 @@ public class RecommendationService {
     private List<Profile> getCandidatePool(Profile user) {
         Long userId = user.getId();
         List<Long> dismissedIds = dismissalRepository.findDismissedUserIdsByUserId(userId);
-        List<Long> excludedIds = new ArrayList<>(dismissedIds); // Exclude dismissed user
+        List<Long> excludedIds = new ArrayList<>(dismissedIds); // Exclude dismissed users
+        
         List<Long> connectedIds = connectionRepository.findConnectedUserIds(userId);
         excludedIds.addAll(connectedIds); // Exclude connected users
+        
+        // Exclude users with pending incoming requests  
+        List<Long> incomingRequestUserIds = connectionService.getIncomingRequests().stream()
+                .map(connection -> connection.getRequester().getId())
+                .toList();
+        excludedIds.addAll(incomingRequestUserIds);
+        
+        // Exclude users with pending outgoing requests 
+        List<Long> outgoingRequestUserIds = connectionService.getOutgoingRequests().stream()
+                .map(connection -> connection.getRecipient().getId())
+                .toList();
+        excludedIds.addAll(outgoingRequestUserIds);
+        
         excludedIds.add(userId); // Exclude self
 
         Region preferredRegion = user.getPreferredRegion();
