@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Row, Col, Spin, message, Button } from "antd";
-import { useNavigate } from "react-router-dom";
+import { Row, Col, Spin, message, Button, Card } from "antd";
 import { useEnums } from "./EnumsContext";
 import { bioSchema } from "./schemas/bioSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,9 +13,8 @@ import EditAboutModal from "./components/Profile/EditAboutModal";
 import ChangeEmailModal from "./components/Profile/ChangeEmailModal";
 import ChangePasswordModal from "./components/Profile/ChangePasswordModal";
 import EditNameModal from "./components/Profile/EditNameModal";
-
-
-import { z } from "zod";
+import { useEmailChange } from "./hooks/useEmailChange";
+import { usePasswordChange } from "./hooks/usePasswordChange";
 
 
 function MyProfilePage() {
@@ -50,18 +48,15 @@ function MyProfilePage() {
   const [birthDateValue, setBirthDateValue] = useState(null);
   const [genderValue, setGenderValue] = useState("");
   const [birthDateError, setBirthDateError] = useState("");
-  const [newEmail, setNewEmail] = useState("");
-  const [emailError, setEmailError] = useState("");
-  const [emailPassword, setEmailPassword] = useState("");
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [passwordError, setPasswordError] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [nameError, setNameError] = useState({});
   const [submittingName, setSubmittingName] = useState(false);
 
-  const navigate = useNavigate();
+  // Use custom hooks for email and password changes
+  const emailChange = useEmailChange();
+  const passwordChange = usePasswordChange();
+
   const { enums, loading: enumsLoading } = useEnums();
 
   // Move fetchAll outside useEffect so it can be called elsewhere
@@ -192,90 +187,6 @@ function MyProfilePage() {
     }
   };
 
-  // Email change Zod schema for validation
-  const emailChangeSchema = z.object({
-    newEmail: z.string().email("Please enter a valid email address.").nonempty("Email is required"),
-    password: z.string().nonempty("Password is required"),
-  });
-
-  // Handler for email change (with zod validation)
-  const handleEmailChange = async () => {
-    setEmailError({});
-    // Use zod for validation
-    const result = emailChangeSchema.safeParse({ newEmail, password: emailPassword });
-    if (!result.success) {
-      const fieldErr = result.error.flatten().fieldErrors;
-      setEmailError(fieldErr);
-      return;
-    }
-    setLoading(true);
-    try {
-      const token = localStorage.getItem("token");
-      const headers = {
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      };
-      const response = await fetch("/v1/api/me/email", {
-        method: "PUT",
-        headers,
-        body: JSON.stringify({ newEmail: newEmail, password: emailPassword }),
-      });
-      if (!response.ok) throw new Error("Failed to update email");
-      setAbout(prev => ({ ...prev, email: newEmail }));
-      // Log out user and clear JWT/user state after email change
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-      sessionStorage.clear();
-  
-      navigate("/login", { replace: true, state: { message: "Your email was updated. Please log in with your new email address." } });
-    } catch (e) {
-      setEmailError({ general: "Failed to update email. Please try again." });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Password change Zod schema for validation
-  const passwordChangeSchema = z.object({
-    currentPassword: z.string().nonempty("Current password is required"),
-    newPassword: z.string().nonempty("New password is required"),
-  });
-
-  // Handler for password change (with zod validation)
-  const handlePasswordChange = async () => {
-    setPasswordError({});
-    // Use zod for validation
-    const result = passwordChangeSchema.safeParse({ currentPassword, newPassword });
-    if (!result.success) {
-      const fieldErr = result.error.flatten().fieldErrors;
-      setPasswordError(fieldErr);
-      return;
-    }
-    setLoading(true);
-    try {
-      const token = localStorage.getItem("token");
-      const headers = {
-        "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      };
-      const response = await fetch("/v1/api/me/password", {
-        method: "PUT",
-        headers,
-        body: JSON.stringify({ currentPassword, newPassword }),
-      });
-      if (!response.ok) throw new Error("Failed to update password");
-      // Log out user and clear JWT/user state after password change
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-      sessionStorage.clear();
-      navigate("/login", { replace: true, state: { message: "Your password was updated. Please log in with your new password." } });
-    } catch (e) {
-      setPasswordError({ general: "Failed to update password. Please try again." });
-    } finally {
-      setLoading(false);
-    }
-  };
-
   // Handler for uploading profile picture
   const handleProfilePictureUpload = async (file) => {
     setLoading(true);
@@ -374,16 +285,36 @@ function MyProfilePage() {
             loading={loading}
             onEditName={() => setEditNameModalVisible(true)}
           />
-          <div style={{ textAlign: "center", marginTop: 16 }}>
           
-            <Button type="default" style={{ marginRight: 8, marginTop: 8 }} onClick={() => setEmailModalVisible(true)}>
-              Change Email
-            </Button>
-            <Button type="default" style={{ marginTop: 8 }} onClick={() => setPasswordModalVisible(true)}>
-              Change Password
-            </Button>
-          
-          </div>
+          <Card 
+            title="Security Settings" 
+            style={{ marginTop: 24 }}
+            size="small"
+          >
+            <div style={{ marginBottom: 16 }}>
+              <p style={{ color: "#666", margin: 0, fontSize: "14px" }}>
+                Manage your email address and password to keep your account secure.
+              </p>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <Button 
+                type="default" 
+                size="medium"
+                block
+                onClick={() => setEmailModalVisible(true)}
+              >
+                Change Email
+              </Button>
+              <Button 
+                type="default" 
+                size="medium"
+                block
+                onClick={() => setPasswordModalVisible(true)}
+              >
+                Change Password
+              </Button>
+            </div>
+          </Card>
         </Col>
         <Col xs={24} md={16}>
           <AboutMeCard about={about} enums={enums} onEdit={openEditAboutModal} />
@@ -417,25 +348,31 @@ function MyProfilePage() {
           
           <ChangeEmailModal
             visible={emailModalVisible}
-            onCancel={() => { setEmailModalVisible(false); setNewEmail(""); setEmailError({}); setEmailPassword(""); }}
-            onSubmit={handleEmailChange}
+            onCancel={() => { 
+              setEmailModalVisible(false); 
+              emailChange.clearForm(); 
+            }}
+            onSubmit={() => emailChange.handleEmailChange((newEmail) => setAbout(prev => ({ ...prev, email: newEmail })))}
             currentEmail={about?.email}
-            newEmail={newEmail}
-            setNewEmail={setNewEmail}
-            emailPassword={emailPassword}
-            setEmailPassword={setEmailPassword}
-            emailError={emailError}
+            newEmail={emailChange.newEmail}
+            setNewEmail={emailChange.setNewEmail}
+            emailPassword={emailChange.emailPassword}
+            setEmailPassword={emailChange.setEmailPassword}
+            emailError={emailChange.emailError}
           />
           
           <ChangePasswordModal
             visible={passwordModalVisible}
-            onCancel={() => { setPasswordModalVisible(false); setCurrentPassword(""); setNewPassword(""); setPasswordError({}); }}
-            onSubmit={handlePasswordChange}
-            currentPassword={currentPassword}
-            setCurrentPassword={setCurrentPassword}
-            newPassword={newPassword}
-            setNewPassword={setNewPassword}
-            passwordError={passwordError}
+            onCancel={() => { 
+              setPasswordModalVisible(false); 
+              passwordChange.clearForm(); 
+            }}
+            onSubmit={passwordChange.handlePasswordChange}
+            currentPassword={passwordChange.currentPassword}
+            setCurrentPassword={passwordChange.setCurrentPassword}
+            newPassword={passwordChange.newPassword}
+            setNewPassword={passwordChange.setNewPassword}
+            passwordError={passwordChange.passwordError}
           />
           
           <EditNameModal
