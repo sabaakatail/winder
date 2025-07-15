@@ -5,7 +5,7 @@ import Avatar from '../Avatar';
 
 function IncomingRequests({ requests, onAccept, onReject, loading }) {
   return (
-    <Card title={`Incoming Requests (${requests.length})`}>
+    <Card title={`Received Requests (${requests.length})`}>
       <List
         loading={loading}
         dataSource={requests}
