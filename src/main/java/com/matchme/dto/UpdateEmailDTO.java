@@ -16,7 +16,7 @@ public class UpdateEmailDTO {
         return newEmail;
     }
     public void setNewEmail(String newEmail) {
-        this.newEmail = newEmail;
+        this.newEmail = newEmail.toLowerCase().trim();
     }
 
     public String getPassword() {

@@ -17,7 +17,7 @@ public class LoginDTO {
         return email;
     }
     public void setEmail(String email) {
-        this.email = email;
+        this.email = email.toLowerCase().trim(); 
     }
     public String getPassword() {
         return password;
