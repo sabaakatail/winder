@@ -42,5 +42,7 @@ public interface ConnectionRepository extends JpaRepository<Connection, Long> {
 
     // Find all the requests sent by user
     List<Connection> findByRequester_IdAndStatusOrderByCreatedAtDesc(Long requesterId, ConnectionStatus status);
-}
 
+    // Find a connection by its ID only if it has a specific status
+    Optional<Connection> findByIdAndStatus(Long id, ConnectionStatus status);
+}
