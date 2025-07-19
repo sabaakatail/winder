@@ -12,6 +12,6 @@ public interface ChatRepository extends JpaRepository<Chat, Long> {
     // Find a chat by connection ID
     Optional<Chat> findByConnectionId(Long connectionId);
 
-    // Find all chats that a specific user is a part of
-    List<Chat> findByUser1IdOrUser2Id(Long userId, Long userIdAgain);
+    // Find all chats that a specific user is a part of, sort by latest message
+    List<Chat> findByUser1IdOrUser2IdOrderByLastMessageAtDesc(Long userId, Long userIdAgain);
 }
