@@ -1,15 +1,19 @@
 package com.matchme.services;
 
 import com.matchme.dto.ChatDTO;
+import com.matchme.dto.ChatListDTO;
 import com.matchme.dto.MessageDTO;
 import com.matchme.entities.Chat;
 import com.matchme.entities.Connection;
 import com.matchme.entities.Message;
+import com.matchme.entities.Profile;
 import com.matchme.enums.ConnectionStatus;
 import com.matchme.exceptions.InvalidRequestException;
+import com.matchme.exceptions.ResourceNotFoundException;
 import com.matchme.repositories.ChatRepository;
 import com.matchme.repositories.ConnectionRepository;
 import com.matchme.repositories.MessageRepository;
+import com.matchme.repositories.ProfileRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -55,11 +59,7 @@ public class ChatService {
         List<MessageDTO> messages = messagePage.getContent().stream()
                 .map(MessageDTO::fromEntity)
                 .collect(Collectors.toList());
-        // Determine the other user's ID
-        Long otherUserId = chat.getUser1Id().equals(currentUserId)
-                ? chat.getUser2Id()
-                : chat.getUser1Id();
-
+        Long otherUserId = getOtherUserId(chat, currentUserId);
         return new ChatDTO(chat.getId(), otherUserId, chat.getLastMessageAt(), messages);
     }
 
@@ -91,8 +91,7 @@ public class ChatService {
             newChat.setConnectionId(connection.getId());
             newChat.setUser1Id(Math.min(user1Id, user2Id));
             newChat.setUser2Id(Math.max(user1Id, user2Id));
-            // Set a default value to avoid null
-            newChat.setLastMessageAt(LocalDateTime.now());
+            newChat.setLastMessageAt(null);
             return chatRepository.save(newChat);
         } catch (DataIntegrityViolationException e) {
             logger.warn("Race condition handled while creating chat for connection {}", connection.getId(), e);
@@ -109,5 +108,41 @@ public class ChatService {
         } else {
             chat.setUser2LastReadAt(LocalDateTime.now());
         }
+    }
+
+    public List<ChatListDTO> getAllChats(Long currentUserId) {
+        // Get all chats involving the current user
+        List<Chat> chats = chatRepository.findByUser1IdOrUser2IdOrderByLastMessageAtDesc(currentUserId, currentUserId);
+        return chats.stream()
+                    .map(chat -> mapToChatListDTO(chat, currentUserId))
+                    .collect(Collectors.toList());
+    }
+
+    // Helper function to determine unread status
+    private boolean hasUnread(Chat chat, Long currentUserId) {
+        LocalDateTime lastReadAt = currentUserId.equals(chat.getUser1Id())
+                ? chat.getUser1LastReadAt()
+                : chat.getUser2LastReadAt();
+        return chat.getLastMessageAt() != null &&
+                (lastReadAt == null || chat.getLastMessageAt().isAfter(lastReadAt));
+    }
+
+    // Helper function to determine other user's ID
+    private Long getOtherUserId(Chat chat, Long currentUserId) {
+        if (currentUserId.equals(chat.getUser1Id())) return chat.getUser2Id();
+        if (currentUserId.equals(chat.getUser2Id())) return chat.getUser1Id();
+        throw new AccessDeniedException("User is not part of this chat");
+    }
+
+    // Helper function for mapping to DTO
+    private ChatListDTO mapToChatListDTO(Chat chat, Long currentUserId) {
+        Long otherUserId = getOtherUserId(chat, currentUserId);
+        boolean hasUnread = hasUnread(chat, currentUserId);
+        return new ChatListDTO(
+                chat.getId(),
+                otherUserId,
+                chat.getLastMessageAt(),
+                hasUnread
+        );
     }
 }
