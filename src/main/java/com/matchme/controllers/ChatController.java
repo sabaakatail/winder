@@ -7,6 +7,7 @@ import com.matchme.dto.SendMessageRequest;
 import com.matchme.services.ChatService;
 import com.matchme.services.CustomUserDetails;
 import com.matchme.services.MessageService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -39,13 +40,13 @@ public class ChatController {
         return ResponseEntity.ok(chat);
     }
 
-    // Send message using connectionId - creates chat if needed
-    @PostMapping("/{connectionId}/messages")
-    public ResponseEntity<MessageDTO> sendMessageByConnection(@PathVariable Long connectionId,
-                                                             @RequestBody SendMessageRequest request,
-                                                             @AuthenticationPrincipal CustomUserDetails user) {
+    // Send message using chatId
+    @PostMapping("/{chatId}/messages")
+    public ResponseEntity<MessageDTO> sendMessage(@PathVariable Long chatId,
+                                                  @RequestBody @Valid SendMessageRequest request,
+                                                  @AuthenticationPrincipal CustomUserDetails user) {
         Long currentUserId = user.getId();
-        MessageDTO message = messageService.sendMessageByConnection(connectionId, request.content(), currentUserId);
+        MessageDTO message = messageService.sendMessage(chatId, request.content(), currentUserId);
         return ResponseEntity.ok(message);
     }
 }
