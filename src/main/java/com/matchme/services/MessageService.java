@@ -6,6 +6,7 @@ import com.matchme.entities.Connection;
 import com.matchme.entities.Message;
 import com.matchme.enums.ConnectionStatus;
 import com.matchme.exceptions.InvalidRequestException;
+import com.matchme.exceptions.ResourceNotFoundException;
 import com.matchme.repositories.ChatRepository;
 import com.matchme.repositories.ConnectionRepository;
 import com.matchme.repositories.MessageRepository;
@@ -24,61 +25,58 @@ public class MessageService {
     
     private final MessageRepository messageRepository;
     private final ChatRepository chatRepository;
-    private final ConnectionRepository connectionRepository;
     private final SimpMessagingTemplate messagingTemplate;
 
     public MessageService(MessageRepository messageRepository, 
                          ChatRepository chatRepository,
-                         ConnectionRepository connectionRepository,
                          SimpMessagingTemplate messagingTemplate) {
         this.messageRepository = messageRepository;
         this.chatRepository = chatRepository;
-        this.connectionRepository = connectionRepository;
         this.messagingTemplate = messagingTemplate;
     }
 
     @Transactional
-    public MessageDTO sendMessageByConnection(Long connectionId, String content, Long currentUserId) {
-        // 1. Validate connection exists and is active
-        Connection connection = connectionRepository.findByIdAndStatus(connectionId, ConnectionStatus.ACCEPTED)
-                .orElseThrow(() -> new InvalidRequestException("Active connection not found"));
+    public MessageDTO sendMessage(Long chatId, String content, Long currentUserId) {
+        // 1. Validate chat exists
+        Chat chat = chatRepository.findById(chatId)
+                .orElseThrow(() -> new ResourceNotFoundException("Chat not found"));
         
-        // 2. Verify user is part of this connection
-        if (!currentUserId.equals(connection.getRequester().getId()) && !currentUserId.equals(connection.getRecipient().getId())) {
-            throw new AccessDeniedException("You do not have permission to use this connection");
+        // 2. Verify user is part of this chat
+        if (!currentUserId.equals(chat.getUser1Id()) && !currentUserId.equals(chat.getUser2Id())){
+            throw new AccessDeniedException("You do not have permission to use this chat");
         }
-        
-        // 3. Get or create chat for this connection
-        Chat chat = chatRepository.findByConnectionId(connectionId)
-                .orElseGet(() -> createChatForConnection(connection));
-        
-        // 4. Create and save the message
+
+        // 3. Create and save the message
         Message message = new Message();
-        message.setChatId(chat.getId());
+        message.setChatId(chatId);
         message.setSenderId(currentUserId);
         message.setContent(content);
         message = messageRepository.save(message);
         
-        // 5. Update chat's lastMessageAt timestamp
+        // 4. Update the managed 'chat' entity in one go
+        // JPA will persist these changes automatically on transaction commit
         chat.setLastMessageAt(LocalDateTime.now());
-        chatRepository.save(chat);
+        // Update the sender's read timestamp so their own message isn't "unread"
+        if (currentUserId.equals(chat.getUser1Id())){
+            chat.setUser1LastReadAt(LocalDateTime.now());
+        } else {
+            chat.setUser2LastReadAt(LocalDateTime.now());
+        }
         
-        // 6. Create DTO for response and broadcast
+        // 5. Create DTO and broadcast
         MessageDTO messageDTO = MessageDTO.fromEntity(message);
-        
-        // 7. Broadcast message to both users in the chat
         broadcastMessageToChat(chat, messageDTO);
         
-        logger.info("Message sent from user {} via connection {}", currentUserId, connectionId);
+        logger.info("Message sent from user {} via chat {}", currentUserId, chatId);
         return messageDTO;
     }
 
     private void broadcastMessageToChat(Chat chat, MessageDTO messageDTO) {
-        // Send to both users in the chat using their user IDs
+        // Send to both users in the chat using their user IDs, for the live chat view
         String chatTopic = "/topic/chat/" + chat.getId();
         messagingTemplate.convertAndSend(chatTopic, messageDTO);
         
-        // Also send individual notifications
+        // Also send individual notifications for triggering global notifications
         messagingTemplate.convertAndSendToUser(
             chat.getUser1Id().toString(), 
             "/queue/messages", 
@@ -89,13 +87,5 @@ public class MessageService {
             "/queue/messages", 
             messageDTO
         );
-    }
-
-    private Chat createChatForConnection(Connection connection) {
-        Chat chat = new Chat();
-        chat.setConnectionId(connection.getId());
-        chat.setUser1Id(connection.getRequester().getId());
-        chat.setUser2Id(connection.getRecipient().getId());
-        return chatRepository.save(chat);
     }
 }
