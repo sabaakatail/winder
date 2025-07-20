@@ -35,6 +35,9 @@ public class SecurityConfiguration {
                 .requestMatchers("/uploads/**").permitAll()
                 // Allow public access to registration and login endpoints
                 .requestMatchers("/v1/api/auth/**").permitAll()
+                // Allow WebSocket connections
+                //TODO: Replace with real JWT validation when JWT service is implemented
+                .requestMatchers("/ws/**").permitAll()
                 // Also allow access to Swagger UI for testing
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 .requestMatchers("/v1/api/enums/**").permitAll()
