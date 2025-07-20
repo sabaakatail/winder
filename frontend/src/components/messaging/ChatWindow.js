@@ -1,11 +1,12 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Card, Input, Button, Avatar, Space, Typography, Divider } from "antd";
+import { Card, Input, Button, Space, Typography, Divider, Spin } from "antd";
 import { 
   SendOutlined, 
-  MinusOutlined, 
-  CloseOutlined, 
-  UserOutlined 
+  ArrowsAltOutlined, 
+  CloseOutlined 
 } from "@ant-design/icons";
+import { useChat } from "../../hooks/useChat";
+import Avatar from "../Avatar";
 
 const { Text } = Typography;
 
@@ -20,26 +21,33 @@ function ChatWindow({
   position = { bottom: 20, right: 20 }
 }) {
   const [message, setMessage] = useState("");
-  const [messages, setMessages] = useState([
-    // Mock messages for demonstration - remove when implementing real messaging
-    {
-      id: 1,
-      senderId: userId,
-      content: "Hey! How are you?",
-      createdAt: new Date(Date.now() - 60000 * 5).toISOString(),
-      senderName: userName
-    },
-    {
-      id: 2,
-      senderId: "currentUser", // This would be the current user's ID
-      content: "Hi! I'm good, thanks for asking!",
-      createdAt: new Date(Date.now() - 60000 * 3).toISOString(),
-      senderName: "You"
-    }
-  ]);
+  const [userProfile, setUserProfile] = useState(null);
+  const { messages, loading, isConnected, sendMessage } = useChat(userId, userName);
   
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
+
+  // Fetch user profile for avatar - same as UserPage
+  useEffect(() => {
+    const fetchUserProfile = async () => {
+      if (!userId) return;
+      
+      try {
+        const token = localStorage.getItem("token");
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+        
+        const response = await fetch(`/v1/api/users/${userId}`, { headers });
+        if (response.ok) {
+          const profile = await response.json();
+          setUserProfile(profile);
+        }
+      } catch (error) {
+        console.error("Error fetching user profile:", error);
+      }
+    };
+
+    fetchUserProfile();
+  }, [userId]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -55,21 +63,12 @@ function ChatWindow({
     }
   }, [isMinimized, isOpen]);
 
-  const handleSendMessage = () => {
+  const handleSendMessage = async () => {
     if (message.trim()) {
-      // Mock message sending - replace with actual API call later
-      const newMessage = {
-        id: Date.now(),
-        senderId: "currentUser",
-        content: message.trim(),
-        createdAt: new Date().toISOString(),
-        senderName: "You"
-      };
-      setMessages(prev => [...prev, newMessage]);
-      setMessage("");
-      
-      // TODO: Replace with actual API call
-      // await sendMessage(userId, message.trim());
+      const success = await sendMessage(message.trim());
+      if (success) {
+        setMessage("");
+      }
     }
   };
 
@@ -89,6 +88,25 @@ function ChatWindow({
 
   if (!isOpen) return null;
 
+  // Show message if not connected
+  if (!isConnected) {
+    return (
+      <div style={{
+        position: "fixed",
+        top: "50%",
+      left: "50%",
+        width: 300,
+        padding: "16px",
+        background: "red",
+        zIndex: 1000
+      }}>
+        <Text>You can only message users you're connected with.</Text>
+        <p></p>
+        <Button onClick={onClose} size="small" style={{ marginLeft: 8 }}>Close</Button>
+      </div>
+    );
+  }
+
   const chatStyle = {
     position: "fixed",
     bottom: position.bottom,
@@ -96,16 +114,14 @@ function ChatWindow({
     width: isMinimized ? 300 : 350,
     height: isMinimized ? 50 : 400,
     zIndex: 1000,
-    boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-    borderRadius: "8px 8px 0 0",
     overflow: "hidden",
-    transition: "all 0.3s ease"
+  
   };
 
   return (
     <div style={chatStyle}>
       <Card 
-        bodyStyle={{ padding: 0, height: "100%" }}
+        styles={{ body: { padding: 0, height: "100%" } }}
         style={{ height: "100%", border: "1px solid #d9d9d9" }}
       >
         {/* Header */}
@@ -117,15 +133,22 @@ function ChatWindow({
           alignItems: "center",
           justifyContent: "space-between"
         }}>
-          <Space>
-            <Avatar size="small" icon={<UserOutlined />} style={{ backgroundColor: "#fff", color: "#667eea" }} />
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <div style={{ transform: "scale(0.7)" }}>
+              <Avatar 
+                firstName={userProfile?.firstName}
+                lastName={userProfile?.lastName}
+                profilePictureUrl={userProfile?.profilePictureUrl}
+                hideName={true}
+              />
+            </div>
             <Text strong style={{ fontSize: "14px", color: "white" }}>{userName}</Text>
-          </Space>
+          </div>
           <Space>
             <Button 
               type="text" 
               size="small" 
-              icon={<MinusOutlined />}
+              icon={<ArrowsAltOutlined />}
               onClick={isMinimized ? onMaximize : onMinimize}
               style={{ color: "white" }}
             />
@@ -148,37 +171,50 @@ function ChatWindow({
               padding: "16px",
               background: "#fff"
             }}>
-              {messages.map((msg) => (
-                <div key={msg.id} style={{ marginBottom: "12px" }}>
-                  <div style={{
-                    display: "flex",
-                    justifyContent: msg.senderName === "You" ? "flex-end" : "flex-start"
-                  }}>
+              {loading ? (
+                <div style={{ textAlign: "center", marginTop: "50px" }}>
+                  <Spin />
+                  <div style={{ marginTop: 16 }}>
+                    <Text>Loading chat history...</Text>
+                  </div>
+                </div>
+              ) : messages.length === 0 ? (
+                <div style={{ textAlign: "center", marginTop: "50px", color: "#999" }}>
+                  <Text>No messages yet. Start the conversation!</Text>
+                </div>
+              ) : (
+                messages.map((msg) => (
+                  <div key={msg.id} style={{ marginBottom: "12px" }}>
                     <div style={{
-                      maxWidth: "70%",
-                      padding: "8px 12px",
-                      borderRadius: "12px",
-                      background: msg.senderName === "You" ? "#667eea" : "#f0f0f0",
-                      color: msg.senderName === "You" ? "white" : "black"
+                      display: "flex",
+                      justifyContent: msg.senderName === "You" ? "flex-end" : "flex-start"
                     }}>
-                      <Text style={{ 
-                        color: msg.senderName === "You" ? "white" : "inherit",
-                        fontSize: "14px"
-                      }}>
-                        {msg.content}
-                      </Text>
                       <div style={{
-                        fontSize: "11px",
-                        opacity: 0.7,
-                        marginTop: "4px",
-                        textAlign: "right"
+                        maxWidth: "70%",
+                        padding: "8px 12px",
+                        borderRadius: "12px",
+                        background: msg.senderName === "You" ? "#667eea" : "#f0f0f0",
+                        color: msg.senderName === "You" ? "white" : "black"
                       }}>
-                        {formatTime(msg.createdAt)}
+                        <Text style={{ 
+                          color: msg.senderName === "You" ? "white" : "inherit",
+                          fontSize: "14px"
+                        }}>
+                          {msg.content}
+                        </Text>
+                        <div style={{
+                          fontSize: "11px",
+                          opacity: 0.7,
+                          marginTop: "4px",
+                          textAlign: "right"
+                        }}>
+                          {formatTime(msg.createdAt)}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))
+              )}
               <div ref={messagesEndRef} />
             </div>
 
