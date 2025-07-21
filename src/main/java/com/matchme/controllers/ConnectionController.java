@@ -2,6 +2,7 @@ package com.matchme.controllers;
 
 import com.matchme.dto.ConnectionRequestDTO;
 import com.matchme.dto.ConnectionResponseDTO;
+import com.matchme.dto.ConnectedUserDTO;
 import com.matchme.dto.IncomingRequestDTO;
 import com.matchme.dto.SentRequestDTO;
 import com.matchme.entities.Connection;
@@ -28,6 +29,12 @@ public class ConnectionController {
     @GetMapping
     public ResponseEntity<List<Long>> getAllConnections() {
         List<Long> connections = connectionService.getConnections();
+        return ResponseEntity.ok(connections);
+    }
+
+    @GetMapping("/accepted-with-details")
+    public ResponseEntity<List<ConnectedUserDTO>> getAcceptedConnectionsWithDetails() {
+        List<ConnectedUserDTO> connections = connectionService.getAcceptedConnectionsWithUserDetails();
         return ResponseEntity.ok(connections);
     }
 

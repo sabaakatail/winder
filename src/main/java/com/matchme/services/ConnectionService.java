@@ -1,5 +1,6 @@
 package com.matchme.services;
 
+import com.matchme.dto.ConnectedUserDTO;
 import com.matchme.entities.Connection;
 import com.matchme.entities.Profile;
 import com.matchme.enums.ConnectionStatus;
@@ -31,6 +32,29 @@ public class ConnectionService {
     public List<Long> getConnections() {
         Long userId = getCurrentUserId();
         return connectionRepository.findConnectedUserIds(userId);
+    }
+
+    public List<ConnectedUserDTO> getAcceptedConnectionsWithUserDetails() {
+        Long currentUserId = getCurrentUserId();
+        // Get all connections where user is either requester or recipient and status is ACCEPTED
+        List<Connection> acceptedConnections = connectionRepository
+                .findAll()
+                .stream()
+                .filter(connection -> 
+                    connection.getStatus() == ConnectionStatus.ACCEPTED &&
+                    (connection.getRequester().getId().equals(currentUserId) || 
+                     connection.getRecipient().getId().equals(currentUserId)))
+                .toList();
+        
+        return acceptedConnections.stream()
+                .map(connection -> {
+                    // Determine which profile is the "other" user
+                    Profile otherUser = connection.getRequester().getId().equals(currentUserId) 
+                            ? connection.getRecipient() 
+                            : connection.getRequester();
+                    return ConnectedUserDTO.fromConnectionAndUser(connection, otherUser);
+                })
+                .toList();
     }
 
     public List<Connection> getIncomingRequests() {

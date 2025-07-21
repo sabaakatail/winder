@@ -14,26 +14,14 @@ export function useConnections() {
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
       
       const [connectionsRes, incomingRes, outgoingRes] = await Promise.all([
-        fetch("/v1/api/connections", { headers }),
+        fetch("/v1/api/connections/accepted-with-details", { headers }), // Updated endpoint
         fetch("/v1/api/connections/requests", { headers }),
         fetch("/v1/api/connections/sent", { headers })
       ]);
 
-      // Fetch connection user details
+      // Set connections directly - no additional user API calls needed!
       if (connectionsRes.ok) {
-        const connectionIds = await connectionsRes.json();
-        const connectionsWithDetails = await Promise.all(
-          connectionIds.map(async id => {
-            try {
-              const userRes = await fetch(`/v1/api/users/${id}`, { headers });
-              if (!userRes.ok) return { id, firstName: "Unknown", lastName: "User", profilePictureUrl: null };
-              const userData = await userRes.json();
-              return { id, ...userData };
-            } catch (e) {
-              return { id, firstName: "Unknown", lastName: "User", profilePictureUrl: null };
-            }
-          })
-        );
+        const connectionsWithDetails = await connectionsRes.json();
         setConnections(connectionsWithDetails);
       }
       
@@ -113,6 +101,16 @@ export function useConnections() {
     return false;
   };
 
+  // Helper functions for chat integration
+  const getConnectionId = (userId) => {
+    const connection = connections.find(conn => conn.userId === parseInt(userId));
+    return connection?.connectionId || null;
+  };
+
+  const isConnectedTo = (userId) => {
+    return connections.some(conn => conn.userId === parseInt(userId));
+  };
+
   useEffect(() => {
     fetchConnections();
   }, []);
@@ -125,6 +123,9 @@ export function useConnections() {
     fetchConnections,
     acceptRequest,
     rejectRequest,
-    disconnect
+    disconnect,
+    // New functions for chat integration
+    getConnectionId,
+    isConnectedTo
   };
 }

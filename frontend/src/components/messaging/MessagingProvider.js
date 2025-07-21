@@ -16,15 +16,15 @@ export const useMessaging = () => {
 function MessagingProvider({ children }) {
   const [openChats, setOpenChats] = useState([]);
 
-  const openChat = (userId, userName) => {
+  const openChat = (connectionId, userName) => {
     // Check if chat is already open
-    const existingChat = openChats.find(chat => chat.userId === userId);
+    const existingChat = openChats.find(chat => chat.connectionId === connectionId);
     if (existingChat) {
       // If minimized, maximize it
       if (existingChat.isMinimized) {
         setOpenChats(prev => 
           prev.map(chat => 
-            chat.userId === userId 
+            chat.connectionId === connectionId 
               ? { ...chat, isMinimized: false }
               : chat
           )
@@ -40,7 +40,7 @@ function MessagingProvider({ children }) {
     };
 
     const newChat = {
-      userId,
+      connectionId,
       userName,
       isOpen: true,
       isMinimized: false,
@@ -50,24 +50,24 @@ function MessagingProvider({ children }) {
     setOpenChats(prev => [...prev, newChat]);
   };
 
-  const closeChat = (userId) => {
-    setOpenChats(prev => prev.filter(chat => chat.userId !== userId));
+  const closeChat = (connectionId) => {
+    setOpenChats(prev => prev.filter(chat => chat.connectionId !== connectionId));
   };
 
-  const minimizeChat = (userId) => {
+  const minimizeChat = (connectionId) => {
     setOpenChats(prev => 
       prev.map(chat => 
-        chat.userId === userId 
+        chat.connectionId === connectionId 
           ? { ...chat, isMinimized: true }
           : chat
       )
     );
   };
 
-  const maximizeChat = (userId) => {
+  const maximizeChat = (connectionId) => {
     setOpenChats(prev => 
       prev.map(chat => 
-        chat.userId === userId 
+        chat.connectionId === connectionId 
           ? { ...chat, isMinimized: false }
           : chat
       )
@@ -89,15 +89,15 @@ function MessagingProvider({ children }) {
       {/* Render all open chat windows */}
       {openChats.map((chat) => (
         <ChatWindow
-          key={chat.userId}
-          userId={chat.userId}
+          key={chat.connectionId}
+          connectionId={chat.connectionId}
           userName={chat.userName}
           isOpen={chat.isOpen}
           isMinimized={chat.isMinimized}
           position={chat.position}
-          onClose={() => closeChat(chat.userId)}
-          onMinimize={() => minimizeChat(chat.userId)}
-          onMaximize={() => maximizeChat(chat.userId)}
+          onClose={() => closeChat(chat.connectionId)}
+          onMinimize={() => minimizeChat(chat.connectionId)}
+          onMaximize={() => maximizeChat(chat.connectionId)}
         />
       ))}
     </MessagingContext.Provider>

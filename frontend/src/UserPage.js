@@ -6,6 +6,7 @@ import AboutMeCard from "./components/Profile/AboutMeCard";
 import BioDataCard from "./components/Profile/BioDataCard";
 import MessageButton from "./components/messaging/MessageButton";
 import { useEnums } from "./EnumsContext";
+import { useConnections } from "./hooks/useConnections";
 
 function UserPage() {
   const { id } = useParams();
@@ -15,6 +16,7 @@ function UserPage() {
   const [bio, setBio] = useState(null);
   const navigate = useNavigate();
   const { enums } = useEnums();
+  const { getConnectionId, isConnectedTo } = useConnections();
 
   useEffect(() => {
     const fetchAll = async () => {
@@ -55,11 +57,13 @@ function UserPage() {
               />
               <div style={{ marginTop: 16 }}>
                 <Space>
-                  <MessageButton 
-                    userId={id}
-                    userName={`${profile?.firstName} ${profile?.lastName}`}
-                    type="primary"
-                  />
+                  {isConnectedTo(parseInt(id)) && (
+                    <MessageButton 
+                      connectionId={getConnectionId(parseInt(id))}
+                      userName={`${profile?.firstName} ${profile?.lastName}`}
+                      type="primary"
+                    />
+                  )}
                 </Space>
               </div>
             </div>

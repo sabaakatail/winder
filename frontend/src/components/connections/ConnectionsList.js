@@ -2,6 +2,7 @@ import React from 'react';
 import { List, Button, Card } from 'antd';
 import { DisconnectOutlined } from '@ant-design/icons';
 import Avatar from '../Avatar';
+import MessageButton from '../messaging/MessageButton';
 
 function ConnectionsList({ connections, onDisconnect, loading }) {
   return (
@@ -12,11 +13,16 @@ function ConnectionsList({ connections, onDisconnect, loading }) {
         renderItem={(connection) => (
           <List.Item
             actions={[
+              <MessageButton 
+                connectionId={connection.connectionId}
+                userName={`${connection.firstName} ${connection.lastName}`}
+                size="small"
+              />,
               <Button 
                 danger 
                 size="small"
                 icon={<DisconnectOutlined />}
-                onClick={() => onDisconnect(connection.id)}
+                onClick={() => onDisconnect(connection.userId)}
               >
                 Remove
               </Button>
@@ -28,7 +34,7 @@ function ConnectionsList({ connections, onDisconnect, loading }) {
                   firstName={connection.firstName}
                   lastName={connection.lastName}
                   profilePictureUrl={connection.profilePictureUrl}
-                  userId={connection.id}
+                  userId={connection.userId}
                   linkToProfile={true}
                 />
               }

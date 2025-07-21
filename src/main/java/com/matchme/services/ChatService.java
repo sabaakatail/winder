@@ -52,7 +52,7 @@ public class ChatService {
         // Create a pageable object to get the first page of messages
         Pageable pageable = PageRequest.of(0, PAGE_SIZE);
         // Fetch the paginated messages
-        Page<Message> messagePage = messageRepository.findByChatIdOrderByCreatedAtDesc(chat.getId(), pageable);
+        Page<Message> messagePage = messageRepository.findByChatIdOrderByCreatedAtAsc(chat.getId(), pageable);
         logger.info("Fetched {} messages for chat {} for user {}",
                 messagePage.getNumberOfElements(), chat.getId(), currentUserId);
         // Convert the Message entities into MessageDTOs

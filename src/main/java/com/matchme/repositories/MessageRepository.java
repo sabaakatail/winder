@@ -9,5 +9,5 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface MessageRepository extends JpaRepository<Message, Long> {
     // Fetch messages by chat, ordered, paginated
-    Page<Message> findByChatIdOrderByCreatedAtDesc(Long chatId, Pageable pageable);
+    Page<Message> findByChatIdOrderByCreatedAtAsc(Long chatId, Pageable pageable);
 }

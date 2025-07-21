@@ -11,7 +11,7 @@ import Avatar from "../Avatar";
 const { Text } = Typography;
 
 function ChatWindow({ 
-  userId, 
+  connectionId, 
   userName, 
   isOpen, 
   isMinimized, 
@@ -21,33 +21,10 @@ function ChatWindow({
   position = { bottom: 20, right: 20 }
 }) {
   const [message, setMessage] = useState("");
-  const [userProfile, setUserProfile] = useState(null);
-  const { messages, loading, isConnected, sendMessage } = useChat(userId, userName);
+  const { messages, loading, isConnected, sendMessage, otherUserId } = useChat(connectionId, userName);
   
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
-
-  // Fetch user profile for avatar - same as UserPage
-  useEffect(() => {
-    const fetchUserProfile = async () => {
-      if (!userId) return;
-      
-      try {
-        const token = localStorage.getItem("token");
-        const headers = token ? { Authorization: `Bearer ${token}` } : {};
-        
-        const response = await fetch(`/v1/api/users/${userId}`, { headers });
-        if (response.ok) {
-          const profile = await response.json();
-          setUserProfile(profile);
-        }
-      } catch (error) {
-        console.error("Error fetching user profile:", error);
-      }
-    };
-
-    fetchUserProfile();
-  }, [userId]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -136,9 +113,9 @@ function ChatWindow({
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <div style={{ transform: "scale(0.7)" }}>
               <Avatar 
-                firstName={userProfile?.firstName}
-                lastName={userProfile?.lastName}
-                profilePictureUrl={userProfile?.profilePictureUrl}
+                firstName={userName.split(' ')[0]}
+                lastName={userName.split(' ').slice(1).join(' ')}
+                profilePictureUrl={null}
                 hideName={true}
               />
             </div>
@@ -184,20 +161,20 @@ function ChatWindow({
                 </div>
               ) : (
                 messages.map((msg) => (
-                  <div key={msg.id} style={{ marginBottom: "12px" }}>
+                  <div key={msg.messageId} style={{ marginBottom: "12px" }}>
                     <div style={{
                       display: "flex",
-                      justifyContent: msg.senderName === "You" ? "flex-end" : "flex-start"
+                      justifyContent: msg.senderId === otherUserId ? "flex-start" : "flex-end"
                     }}>
                       <div style={{
                         maxWidth: "70%",
                         padding: "8px 12px",
                         borderRadius: "12px",
-                        background: msg.senderName === "You" ? "#667eea" : "#f0f0f0",
-                        color: msg.senderName === "You" ? "white" : "black"
+                        background: msg.senderId === otherUserId ? "#f0f0f0" : "#667eea",
+                        color: msg.senderId === otherUserId ? "black" : "white"
                       }}>
                         <Text style={{ 
-                          color: msg.senderName === "You" ? "white" : "inherit",
+                          color: msg.senderId === otherUserId ? "inherit" : "white",
                           fontSize: "14px"
                         }}>
                           {msg.content}

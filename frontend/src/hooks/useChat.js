@@ -1,104 +1,87 @@
 import { useState, useEffect, useCallback } from "react";
 import { message } from "antd";
 
-export const useChat = (userId, userName) => {
+export const useChat = (connectionId, userName) => {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [chatId, setChatId] = useState(null);
-  const [isConnected, setIsConnected] = useState(false);
-  const [currentUserId, setCurrentUserId] = useState(null);
+  const [otherUserId, setOtherUserId] = useState(null);
 
-  // Check if users are connected and get connection details
-  const checkConnection = useCallback(async () => {
-    if (!userId) return;
+  // Initialize chat - calls your ChatService backend
+  const initializeChat = useCallback(async () => {
+    if (!connectionId) return;
     
+    setLoading(true);
     try {
       const token = localStorage.getItem("token");
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
       
-      // Get current user info first
-      const meResponse = await fetch("/v1/api/me/", { headers });
-      if (meResponse.ok) {
-        const currentUser = await meResponse.json();
-        setCurrentUserId(currentUser.id);
-      }
-      
-      // Get all connections to check if this user is connected
-      const response = await fetch("/v1/api/connections", { headers });
+      // Call your backend: GET /v1/api/chats/{connectionId}
+      const response = await fetch(`/v1/api/chats/${connectionId}`, { headers });
       if (response.ok) {
-        const connectedUserIds = await response.json();
-        const isUserConnected = connectedUserIds.includes(parseInt(userId));
-        
-        if (isUserConnected) {
-          setIsConnected(true);
-        } else {
-          setIsConnected(false);
-        }
+        const chatData = await response.json(); // ChatDTO from your ChatService
+        setChatId(chatData.chatId);
+        setOtherUserId(chatData.otherUserId);
+        setMessages(chatData.messages || []);
+      } else {
+        message.error("Failed to load chat");
       }
     } catch (error) {
-      console.error("Error checking connection:", error);
-      setIsConnected(false);
+      console.error("Error loading chat:", error);
+      message.error("Failed to load chat");
+    } finally {
+      setLoading(false);
     }
-  }, [userId]);
+  }, [connectionId]);
 
-  // Initialize chat with mock messages for connected users
-  const initializeChat = useCallback(async () => {
-    if (!isConnected) return;
-    
-    const mockMessages = [
-      {
-        id: 1,
-        senderId: parseInt(userId),
-        content: "Hey! How are you?",
-        createdAt: new Date(Date.now() - 60000 * 5).toISOString(),
-        senderName: userName
-      },
-      {
-        id: 2,
-        senderId: currentUserId,
-        content: "Hi! I'm good, thanks for asking!",
-        createdAt: new Date(Date.now() - 60000 * 3).toISOString(),
-        senderName: "You"
-      }
-    ];
-    setMessages(mockMessages);
-  }, [isConnected, currentUserId, userName, userId]);
-
-  // Send a new message - PLACEHOLDER for future implementation
+  // Send message - calls your MessageService backend
   const sendMessage = useCallback(async (content) => {
-    if (!content.trim()) return false;
+    if (!content.trim() || !chatId) return false;
 
-    // TODO: Implement when backend endpoint is ready
-    const mockMessage = {
-      id: Date.now(),
-      senderId: currentUserId,
-      content: content.trim(),
-      createdAt: new Date().toISOString(),
-      senderName: "You"
-    };
-    
-    setMessages(prev => [...prev, mockMessage]);
-    return true;
-  }, [currentUserId]);
+    try {
+      const token = localStorage.getItem("token");
+      const response = await fetch(`/v1/api/chats/${chatId}/messages`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({ content: content.trim() })
+      });
+      
+      if (response.ok) {
+        const newMessage = await response.json(); // MessageDTO from your MessageService
+        setMessages(prev => [...prev, newMessage]);
+        return true;
+      } else {
+        message.error("Failed to send message");
+      }
+    } catch (error) {
+      console.error("Error sending message:", error);
+      message.error("Failed to send message");
+    }
+    return false;
+  }, [chatId]);
 
-  // Check connection when userId changes
+  // Refresh chat by re-fetching messages
+  const refreshChat = useCallback(() => {
+    initializeChat();
+  }, [initializeChat]);
+
+  // Initialize chat when connectionId changes
   useEffect(() => {
-    checkConnection();
-  }, [checkConnection]);
-
-  // Initialize chat when connection is established
-  useEffect(() => {
-    if (isConnected && currentUserId) {
+    if (connectionId) {
       initializeChat();
     }
-  }, [isConnected, currentUserId, initializeChat]);
+  }, [initializeChat, connectionId]);
 
   return {
     messages,
     loading,
-    isConnected,
+    isConnected: !!connectionId, // Connected if we have a connectionId
     sendMessage,
-    refreshChat: initializeChat,
-    checkConnection
+    refreshChat,
+    chatId,
+    otherUserId
   };
 };
