@@ -23,13 +23,16 @@ public class RecommendationService {
     private final DismissalRepository dismissalRepository;
     private final ConnectionRepository connectionRepository;
     private final ConnectionService connectionService;
+    private final RelationshipService relationshipService;
 
     public RecommendationService(ProfileRepository profileRepository, DismissalRepository dismissalRepository, 
-                               ConnectionRepository connectionRepository, ConnectionService connectionService) {
+                               ConnectionRepository connectionRepository, ConnectionService connectionService,
+                                 RelationshipService relationshipService) {
         this.profileRepository = profileRepository;
         this.dismissalRepository = dismissalRepository;
         this.connectionRepository = connectionRepository;
         this.connectionService = connectionService;
+        this.relationshipService = relationshipService;
     }
 
     public List<Long> getRecommendations(Long userId) {
@@ -50,11 +53,13 @@ public class RecommendationService {
             }
         }
         // 4. sort the strong matches and return top 10
-        return scoredCandidates.entrySet().stream()
-                .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
-                .limit(10)
-                .map(Map.Entry::getKey) // Only get ID
-                .collect(Collectors.toList());
+        List<Long> recommendedList = scoredCandidates.entrySet().stream()
+                    .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
+                    .limit(10)
+                    .map(Map.Entry::getKey) // Only get ID
+                    .toList();
+        relationshipService.setRecommendedUsersCache(userId, recommendedList);
+        return recommendedList;
     }
 
     // Helper function to handle all pre-filtering based on location and exclusions
