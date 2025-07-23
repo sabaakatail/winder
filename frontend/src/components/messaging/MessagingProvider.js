@@ -16,7 +16,7 @@ export const useMessaging = () => {
 function MessagingProvider({ children }) {
   const [openChats, setOpenChats] = useState([]);
 
-  const openChat = (connectionId, userName) => {
+  const openChat = (connectionId, userName, profilePictureUrl) => {
     // Check if chat is already open
     const existingChat = openChats.find(chat => chat.connectionId === connectionId);
     if (existingChat) {
@@ -42,6 +42,7 @@ function MessagingProvider({ children }) {
     const newChat = {
       connectionId,
       userName,
+      profilePictureUrl,
       isOpen: true,
       isMinimized: false,
       position
@@ -92,6 +93,7 @@ function MessagingProvider({ children }) {
           key={chat.connectionId}
           connectionId={chat.connectionId}
           userName={chat.userName}
+          profilePictureUrl={chat.profilePictureUrl}
           isOpen={chat.isOpen}
           isMinimized={chat.isMinimized}
           position={chat.position}

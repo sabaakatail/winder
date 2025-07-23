@@ -3,11 +3,11 @@ import { Button } from "antd";
 import { MessageOutlined } from "@ant-design/icons";
 import { useMessaging } from "./MessagingProvider";
 
-function MessageButton({ connectionId, userName, size = "default", type = "default" }) {
+function MessageButton({ connectionId, userName, profilePictureUrl, size = "default", type = "default" }) {
   const { openChat } = useMessaging();
 
   const handleClick = () => {
-    openChat(connectionId, userName);
+    openChat(connectionId, userName, profilePictureUrl);
   };
 
   return (

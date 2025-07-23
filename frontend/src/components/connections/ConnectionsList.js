@@ -16,6 +16,7 @@ function ConnectionsList({ connections, onDisconnect, loading }) {
               <MessageButton 
                 connectionId={connection.connectionId}
                 userName={`${connection.firstName} ${connection.lastName}`}
+                profilePictureUrl={connection.profilePictureUrl}
                 size="small"
               />,
               <Button 

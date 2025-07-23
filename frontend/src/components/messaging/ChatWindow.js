@@ -13,6 +13,7 @@ const { Text } = Typography;
 function ChatWindow({ 
   connectionId, 
   userName, 
+  profilePictureUrl,
   isOpen, 
   isMinimized, 
   onClose, 
@@ -115,7 +116,7 @@ function ChatWindow({
               <Avatar 
                 firstName={userName.split(' ')[0]}
                 lastName={userName.split(' ').slice(1).join(' ')}
-                profilePictureUrl={null}
+                profilePictureUrl={profilePictureUrl}
                 hideName={true}
               />
             </div>
