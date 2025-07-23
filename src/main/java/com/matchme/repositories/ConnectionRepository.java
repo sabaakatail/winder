@@ -12,6 +12,20 @@ import java.util.Optional;
 public interface ConnectionRepository extends JpaRepository<Connection, Long> {
     boolean existsByRequesterIdAndRecipientId(Long requesterId, Long recipientId);
 
+    // Check for a connection status between two users
+    @Query("""
+        SELECT EXISTS (
+            SELECT 1 FROM Connection c WHERE
+            ((c.requester.id = :user1Id AND c.recipient.id = :user2Id) OR
+             (c.requester.id = :user2Id AND c.recipient.id = :user1Id)) AND
+            c.status = :status
+        )
+    """)
+    boolean existsConnectionBetween(
+            @Param("user1Id") Long user1Id,
+            @Param("user2Id") Long user2Id,
+            @Param("status") ConnectionStatus status);
+
     // For user to accept/decline a specific request
     // Ensure only the intended recipient can act on the request
     Optional<Connection> findByIdAndRecipient_Id(Long connectionId, Long recipientId);
