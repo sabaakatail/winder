@@ -1,11 +1,71 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { message } from "antd";
+import webSocketService from "../services/WebSocketService";
 
 export const useChat = (connectionId, userName) => {
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [chatId, setChatId] = useState(null);
   const [otherUserId, setOtherUserId] = useState(null);
+  
+  // Keep track of subscriptions to clean them up
+  const subscriptionsRef = useRef([]);
+
+  // Set up WebSocket subscriptions for real-time messaging
+  const setupWebSocketSubscriptions = useCallback(async (currentChatId) => {
+    if (!currentChatId) return;
+
+    try {
+      // Connect to WebSocket if not already connected
+      if (!webSocketService.isConnected()) {
+        await webSocketService.connect();
+      }
+
+      // Clean up existing subscriptions
+      subscriptionsRef.current.forEach(subId => {
+        webSocketService.unsubscribe(subId);
+      });
+      subscriptionsRef.current = [];
+
+      // Subscribe to chat topic for real-time messages
+      const chatSubId = webSocketService.subscribe(
+        `/topic/chat/${currentChatId}`,
+        (messageDto) => {
+          console.log('Received real-time message:', messageDto);
+          // Only add message if it's not already in our messages array
+          setMessages(prev => {
+            // Check using messageId (from backend) instead of id
+            const exists = prev.some(msg => (msg.id || msg.messageId) === (messageDto.id || messageDto.messageId));
+            if (exists) return prev;
+            return [...prev, messageDto];
+          });
+        }
+      );
+
+      if (chatSubId) {
+        subscriptionsRef.current.push(chatSubId);
+      }
+
+      // Subscribe to user notifications queue
+      const notificationSubId = webSocketService.subscribe(
+        `/user/queue/messages`,
+        (messageDto) => {
+          console.log('Received notification:', messageDto);
+          // Handle global notifications here if needed
+          // This could trigger badge updates, sounds, etc.
+        }
+      );
+
+      if (notificationSubId) {
+        subscriptionsRef.current.push(notificationSubId);
+      }
+
+      console.log('WebSocket subscriptions set up for chat:', currentChatId);
+    } catch (error) {
+      console.error('Failed to set up WebSocket subscriptions:', error);
+      // WebSocket connection failed, but HTTP fallback will still work
+    }
+  }, []);
 
   // Initialize chat - calls your ChatService backend
   const initializeChat = useCallback(async () => {
@@ -20,9 +80,14 @@ export const useChat = (connectionId, userName) => {
       const response = await fetch(`/v1/api/chats/${connectionId}`, { headers });
       if (response.ok) {
         const chatData = await response.json(); // ChatDTO from your ChatService
+        console.log('Loaded chat data:', chatData);
+        console.log('Messages from backend:', chatData.messages);
         setChatId(chatData.chatId);
         setOtherUserId(chatData.otherUserId);
         setMessages(chatData.messages || []);
+        
+        // Set up WebSocket subscriptions after chat is loaded
+        setupWebSocketSubscriptions(chatData.chatId);
       } else {
         message.error("Failed to load chat");
       }
@@ -32,12 +97,30 @@ export const useChat = (connectionId, userName) => {
     } finally {
       setLoading(false);
     }
-  }, [connectionId]);
+  }, [connectionId, setupWebSocketSubscriptions]);
 
-  // Send message - calls your MessageService backend
+  // Send message - enhanced with WebSocket support and HTTP fallback
   const sendMessage = useCallback(async (content) => {
     if (!content.trim() || !chatId) return false;
 
+    // Try WebSocket first if connected
+    if (webSocketService.isConnected()) {
+      try {
+        const success = webSocketService.sendMessage(
+          `/app/chat/${chatId}/send`,
+          { content: content.trim() }
+        );
+        
+        if (success) {
+          console.log('Message sent via WebSocket');
+          return true;
+        }
+      } catch (error) {
+        console.error('WebSocket send failed, falling back to HTTP:', error);
+      }
+    }
+
+    // Fallback to HTTP if WebSocket fails or is not connected
     try {
       const token = localStorage.getItem("token");
       const response = await fetch(`/v1/api/chats/${chatId}/messages`, {
@@ -51,7 +134,11 @@ export const useChat = (connectionId, userName) => {
       
       if (response.ok) {
         const newMessage = await response.json(); // MessageDTO from your MessageService
-        setMessages(prev => [...prev, newMessage]);
+        // Only add to messages if WebSocket is not connected (to avoid duplicates)
+        if (!webSocketService.isConnected()) {
+          setMessages(prev => [...prev, newMessage]);
+        }
+        console.log('Message sent via HTTP');
         return true;
       } else {
         message.error("Failed to send message");
@@ -68,12 +155,43 @@ export const useChat = (connectionId, userName) => {
     initializeChat();
   }, [initializeChat]);
 
+  // Clean up WebSocket subscriptions
+  const cleanupSubscriptions = useCallback(() => {
+    subscriptionsRef.current.forEach(subId => {
+      webSocketService.unsubscribe(subId);
+    });
+    subscriptionsRef.current = [];
+  }, []);
+
+  // Initialize WebSocket connection
+  useEffect(() => {
+    const removeConnectionListener = webSocketService.onConnectionChange((connected) => {
+      if (connected && chatId) {
+        // Re-setup subscriptions when reconnected
+        setupWebSocketSubscriptions(chatId);
+      }
+    });
+
+    // Initial connection attempt
+    webSocketService.connect().catch(error => {
+      console.log('Initial WebSocket connection failed, will use HTTP fallback:', error);
+    });
+
+    return () => {
+      removeConnectionListener();
+      cleanupSubscriptions();
+    };
+  }, [chatId, setupWebSocketSubscriptions, cleanupSubscriptions]);
+
   // Initialize chat when connectionId changes
   useEffect(() => {
     if (connectionId) {
       initializeChat();
+    } else {
+      // Clean up when no connection
+      cleanupSubscriptions();
     }
-  }, [initializeChat, connectionId]);
+  }, [initializeChat, connectionId, cleanupSubscriptions]);
 
   return {
     messages,

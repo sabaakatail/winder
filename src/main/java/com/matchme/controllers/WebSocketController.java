@@ -7,14 +7,13 @@ import com.matchme.services.MessageService;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Valid;
 import jakarta.validation.Validator;
-import org.apache.coyote.BadRequestException;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.stereotype.Controller;
-import org.springframework.validation.Errors;
 
+import java.security.Principal;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -31,7 +30,14 @@ public class WebSocketController {
     @MessageMapping("/chat/{chatId}/send")
     public void sendMessage(@DestinationVariable Long chatId,
                            @Payload @Valid SendMessageRequest request,
-                           @AuthenticationPrincipal CustomUserDetails user) {
+                           Principal principal) {
+        System.out.println("WebSocket message received - chatId: " + chatId + ", content: " + request.content());
+        System.out.println("Principal: " + principal);
+        
+        // Get the authenticated user from the principal
+        CustomUserDetails user = (CustomUserDetails) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
+        System.out.println("User ID: " + user.getId());
+        
         Set<ConstraintViolation<SendMessageRequest>> violations = validator.validate(request);
         if (!violations.isEmpty()) {
             String errorMsg = violations.stream()
@@ -39,6 +45,9 @@ public class WebSocketController {
                     .collect(Collectors.joining("; "));
             throw new InvalidRequestException(errorMsg);
         }
+        
+        System.out.println("About to call messageService.sendMessage()");
         messageService.sendMessage(chatId, request.content(), user.getId());
+        System.out.println("messageService.sendMessage() completed");
     }
 }

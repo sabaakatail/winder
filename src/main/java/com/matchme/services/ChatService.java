@@ -6,25 +6,24 @@ import com.matchme.dto.MessageDTO;
 import com.matchme.entities.Chat;
 import com.matchme.entities.Connection;
 import com.matchme.entities.Message;
-import com.matchme.entities.Profile;
 import com.matchme.enums.ConnectionStatus;
 import com.matchme.exceptions.InvalidRequestException;
-import com.matchme.exceptions.ResourceNotFoundException;
 import com.matchme.repositories.ChatRepository;
 import com.matchme.repositories.ConnectionRepository;
 import com.matchme.repositories.MessageRepository;
-import com.matchme.repositories.ProfileRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -49,16 +48,18 @@ public class ChatService {
         // Find or create a Chat
         Chat chat = findOrCreateChat(connectionId, currentUserId);
         updateLastReadAt(currentUserId, chat);
-        // Create a pageable object to get the first page of messages
-        Pageable pageable = PageRequest.of(0, PAGE_SIZE);
-        // Fetch the paginated messages
-        Page<Message> messagePage = messageRepository.findByChatIdOrderByCreatedAtAsc(chat.getId(), pageable);
+        // Create a pageable object to get the latest messages (most recent first)
+        Pageable pageable = PageRequest.of(0, PAGE_SIZE, Sort.by(Sort.Direction.DESC, "createdAt"));
+        // Fetch the paginated messages (latest first)
+        Page<Message> messagePage = messageRepository.findByChatIdOrderByCreatedAtDesc(chat.getId(), pageable);
         logger.info("Fetched {} messages for chat {} for user {}",
                 messagePage.getNumberOfElements(), chat.getId(), currentUserId);
-        // Convert the Message entities into MessageDTOs
+        // Convert the Message entities into MessageDTOs and reverse to show oldest first in UI
         List<MessageDTO> messages = messagePage.getContent().stream()
                 .map(MessageDTO::fromEntity)
                 .collect(Collectors.toList());
+        // Reverse the list so oldest messages appear first in the chat UI
+        Collections.reverse(messages);
         Long otherUserId = getOtherUserId(chat, currentUserId);
         return new ChatDTO(chat.getId(), otherUserId, chat.getLastMessageAt(), messages);
     }
