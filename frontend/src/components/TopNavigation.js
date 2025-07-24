@@ -58,8 +58,8 @@ function TopNavigation({ profile }) {
       key: "messages",
       icon: <MessageOutlined />,
       label: "Messages",
-      path: null, // Disabled for now
-      disabled: true
+      path: "/chats",
+      
     }
   ];
 
@@ -70,6 +70,7 @@ function TopNavigation({ profile }) {
     if (path === "/me") return "profile";
     if (path === "/connections") return "connections";
     if (path === "/recommendations") return "recommendations";
+    if (path === "/chats") return "messages";
     if (path.startsWith("/user/")) return ""; // User pages don't highlight nav
     return "";
   };

@@ -42,9 +42,9 @@ function Dashboard() {
       icon: <MessageOutlined />,
       title: "Messages",
       description: "Chat with your connections",
-      path: null,
+      path: "/chats",
       color: "#722ed1",
-      disabled: true
+      disabled: false
     }
   ];
 
