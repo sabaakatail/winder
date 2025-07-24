@@ -1,11 +1,18 @@
 import React, { useState } from "react";
 import { Row, Col, Typography } from "antd";
 import { MessageOutlined } from "@ant-design/icons";
+import ChatList from "./components/chat/ChatList";
+import ChatWindowContent from "./components/chat/ChatWindowContent";
 
 const { Title } = Typography;
 
 function ChatsPage() {
-  const [selectedChatId, setSelectedChatId] = useState(null);
+  const [selectedChat, setSelectedChat] = useState(null);
+
+  // Handle chat selection from ChatList
+  const handleChatSelect = (chat) => {
+    setSelectedChat(chat);
+  };
 
   return (
     <div style={{ 
@@ -38,16 +45,7 @@ function ChatsPage() {
             </Title>
           </div>
           
-          <div style={{ padding: "16px" }}>
-            {/* Chat list will go here */}
-            <div style={{
-              textAlign: "center",
-              color: "#8c8c8c",
-              padding: "40px 20px"
-            }}>
-              Loading chats...
-            </div>
-          </div>
+          <ChatList onChatSelect={handleChatSelect} />
         </Col>
 
         {/* Right Column - Chat Window */}
@@ -57,35 +55,8 @@ function ChatsPage() {
           display: "flex",
           flexDirection: "column"
         }}>
-          {selectedChatId ? (
-            <div style={{ 
-              flex: 1,
-              display: "flex",
-              flexDirection: "column"
-            }}>
-              {/* Chat content will go here */}
-              <div style={{
-                padding: "16px",
-                borderBottom: "1px solid #e8e8e8",
-                background: "#667eea",
-                color: "white"
-              }}>
-                <Title level={5} style={{ margin: 0, color: "white" }}>
-                  Chat #{selectedChatId}
-                </Title>
-              </div>
-              
-              <div style={{
-                flex: 1,
-                padding: "20px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "#8c8c8c"
-              }}>
-                Chat window will be implemented here
-              </div>
-            </div>
+          {selectedChat ? (
+            <ChatWindowContent selectedChat={selectedChat} />
           ) : (
             <div style={{
               flex: 1,
