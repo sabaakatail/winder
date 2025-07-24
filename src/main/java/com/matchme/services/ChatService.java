@@ -141,6 +141,7 @@ public class ChatService {
         boolean hasUnread = hasUnread(chat, currentUserId);
         return new ChatListDTO(
                 chat.getId(),
+                chat.getConnectionId(),
                 otherUserId,
                 chat.getLastMessageAt(),
                 hasUnread
