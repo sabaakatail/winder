@@ -20,7 +20,15 @@ import static org.springframework.security.config.http.SessionCreationPolicy.STA
 @EnableMethodSecurity
 @EnableWebSecurity
 public class SecurityConfiguration {
-
+    public static final String[] PUBLIC_URLS = {
+            "/v1/api/auth/**",
+            "/images/**",
+            "/uploads/**",
+            "/ws/**",
+            "/v1/api/enums/**",
+            "/swagger-ui/**",
+            "/v3/api-docs/**"
+    };
     private final JwtAuthFilter jwtAuthFilter;
     public SecurityConfiguration(JwtAuthFilter jwtAuthFilter) {
         this.jwtAuthFilter = jwtAuthFilter;
@@ -31,17 +39,7 @@ public class SecurityConfiguration {
         http
             .csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests( auth -> auth
-                .requestMatchers("/images/**").permitAll()
-                .requestMatchers("/uploads/**").permitAll()
-                // Allow public access to registration and login endpoints
-                .requestMatchers("/v1/api/auth/**").permitAll()
-                // Allow WebSocket connections
-                //TODO: Replace with real JWT validation when JWT service is implemented
-                .requestMatchers("/ws/**").permitAll()
-                // Also allow access to Swagger UI for testing
-                .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                .requestMatchers("/v1/api/enums/**").permitAll()
-                // ALL other requests must be authenticated
+                .requestMatchers(PUBLIC_URLS).permitAll()
                 .anyRequest().authenticated()
             )
             .sessionManagement(session -> session.sessionCreationPolicy(STATELESS))
