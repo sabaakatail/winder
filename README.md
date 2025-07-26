@@ -1,5 +1,15 @@
 # Match Me
 
+## Set JWT_SECRET before run the app
+
+1. Run 
+```bash
+./setup.sh
+```
+2. Edit .env to replace placeholder
+
+3. Run `./setup.sh` again → ✅ Export the real values
+
 ## Run Backend
 
 `mvn spring-boot:run`
