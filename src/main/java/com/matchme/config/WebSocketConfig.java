@@ -1,6 +1,8 @@
 package com.matchme.config;
 
 import com.matchme.services.AppUserDetailsService;
+import com.matchme.services.JwtService;
+import io.jsonwebtoken.JwtException;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.lang.NonNull;
 import org.springframework.messaging.Message;
@@ -23,9 +25,11 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     private final AppUserDetailsService userDetailsService;
+    private final JwtService jwtService;
 
-    public WebSocketConfig(AppUserDetailsService userDetailsService) {
+    public WebSocketConfig(AppUserDetailsService userDetailsService, JwtService jwtService) {
         this.userDetailsService = userDetailsService;
+        this.jwtService = jwtService;
     }
 
     @Override
@@ -54,29 +58,23 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                     if (authToken != null && authToken.startsWith("Bearer ")) {
                         String jwt = authToken.substring(7);
                         try {
-                            // TODO: Replace with real JWT validation when JWT service is implemented
-            
-                            if (jwt.startsWith("dummy-jwt-token-for-")) {
-                                // Extract the email from the end of the string
-                                int lastHyphen = jwt.lastIndexOf('-');
-                                if (lastHyphen != -1 && lastHyphen < jwt.length() - 1) {
-                                    String userEmail = jwt.substring(lastHyphen + 1);
-                                    UserDetails userDetails = userDetailsService.loadUserByUsername(userEmail);
-                                    UsernamePasswordAuthenticationToken authentication = 
-                                        new UsernamePasswordAuthenticationToken(
-                                            userDetails, null, userDetails.getAuthorities()
-                                        );
-                                    SecurityContextHolder.getContext().setAuthentication(authentication);
-                                    accessor.setUser(authentication);
-                                }
+                            String userEmail = jwtService.extractUsername(jwt);
+                            UserDetails userDetails = userDetailsService.loadUserByUsername(userEmail);
+                            if (jwtService.isTokenValid(jwt, userDetails)) {
+                                UsernamePasswordAuthenticationToken authentication =
+                                   new UsernamePasswordAuthenticationToken(
+                                      userDetails, null, userDetails.getAuthorities()
+                                   );
+                                SecurityContextHolder.getContext().setAuthentication(authentication);
+                                accessor.setUser(authentication);
+                            } else {
+                                return null; // Token invalid
                             }
-                        } catch (Exception e) {
-                            // Invalid token, connection will be rejected
-                            return null;
+                        } catch (JwtException e) {
+                            return null; // Token malformed or expired
                         }
                     } else {
-                        // No auth token, reject connection
-                        return null;
+                        return null; // No auth token, reject connection
                     }
                 }
                 return message;
