@@ -1,6 +1,8 @@
 package com.matchme.controllers;
 
 import com.matchme.dto.SendMessageRequest;
+import com.matchme.dto.TypingEventDTO;
+import com.matchme.dto.TypingNotifyDTO;
 import com.matchme.exceptions.InvalidRequestException;
 import com.matchme.services.CustomUserDetails;
 import com.matchme.services.MessageService;
@@ -10,7 +12,10 @@ import jakarta.validation.Validator;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
+import org.springframework.messaging.simp.SimpMessageSendingOperations;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 
 import java.security.Principal;
@@ -19,10 +24,12 @@ import java.util.stream.Collectors;
 
 @Controller
 public class WebSocketController {
-    
+    private final SimpMessageSendingOperations messagingTemplate;
     private final MessageService messageService;
     private final Validator validator;
-    public WebSocketController(MessageService messageService, Validator validator) {
+
+    public WebSocketController(SimpMessageSendingOperations messagingTemplate, MessageService messageService, Validator validator) {
+        this.messagingTemplate = messagingTemplate;
         this.messageService = messageService;
         this.validator = validator;
     }
@@ -30,14 +37,9 @@ public class WebSocketController {
     @MessageMapping("/chat/{chatId}/send")
     public void sendMessage(@DestinationVariable Long chatId,
                            @Payload @Valid SendMessageRequest request,
-                           Principal principal) {
+                           @AuthenticationPrincipal CustomUserDetails user) {
         System.out.println("WebSocket message received - chatId: " + chatId + ", content: " + request.content());
-        System.out.println("Principal: " + principal);
-        
-        // Get the authenticated user from the principal
-        CustomUserDetails user = (CustomUserDetails) ((UsernamePasswordAuthenticationToken) principal).getPrincipal();
         System.out.println("User ID: " + user.getId());
-        
         Set<ConstraintViolation<SendMessageRequest>> violations = validator.validate(request);
         if (!violations.isEmpty()) {
             String errorMsg = violations.stream()
@@ -45,9 +47,19 @@ public class WebSocketController {
                     .collect(Collectors.joining("; "));
             throw new InvalidRequestException(errorMsg);
         }
-        
         System.out.println("About to call messageService.sendMessage()");
         messageService.sendMessage(chatId, request.content(), user.getId());
         System.out.println("messageService.sendMessage() completed");
     }
+
+    @MessageMapping("/chat/{chatId}/typing")
+    public void handleTyping(
+            @DestinationVariable Long chatId,
+            @Payload TypingEventDTO event,
+            @AuthenticationPrincipal CustomUserDetails user
+    ) {
+        TypingNotifyDTO notification = new TypingNotifyDTO(user.getId(), event.type());
+        messagingTemplate.convertAndSend("/topic/chat/" + chatId + "/typing", notification);
+    }
+
 }
