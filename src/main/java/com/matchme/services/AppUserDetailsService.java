@@ -7,8 +7,6 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-import java.util.Collections;
-
 // This service acts as the bridge between Spring Security and our application's user data
 @Service
 public class AppUserDetailsService implements UserDetailsService {

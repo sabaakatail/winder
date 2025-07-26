@@ -14,8 +14,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-
 @Service
 public class AuthService {
 
@@ -55,17 +53,15 @@ public class AuthService {
         );
         // 2. Set the successful authentication in the Security Context
         SecurityContextHolder.getContext().setAuthentication(authentication);
-
-        // 3. Fetch the user's profile to get details for the response
-        Profile userProfile = profileRepository.findByEmail(loginDto.getEmail())
-                .orElseThrow(() -> new ResourceNotFoundException("User profile not found after authentication for email: " + loginDto.getEmail()));
-        // 4. Call (currently stubbed) JwtService to create a token for this user
-        String token = jwtService.generateToken(userProfile);
+        // 3. Extract userDetails from the authentication principal
+        CustomUserDetails userDetails = (CustomUserDetails) authentication.getPrincipal();
+        // 4. Call JwtService to create a token for this user
+        String token = jwtService.generateToken(userDetails);
         // 5. Create and return the LoginResponse DTO
         return new LoginResponseDTO(
                 token,
-                userProfile.getId(),
-                userProfile.getFirstName()
+                userDetails.getId(),
+                userDetails.getFirstName()
         );
     }
 

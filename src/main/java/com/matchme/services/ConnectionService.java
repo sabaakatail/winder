@@ -20,7 +20,6 @@ import java.util.List;
 @Service
 public class ConnectionService {
     private static final Logger logger = LoggerFactory.getLogger(ConnectionService.class);
-
     private final ProfileRepository profileRepository;
     private final ConnectionRepository connectionRepository;
 
