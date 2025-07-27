@@ -49,4 +49,15 @@ public class ChatController {
         MessageDTO message = messageService.sendMessage(chatId, request.content(), currentUserId);
         return ResponseEntity.ok(message);
     }
+
+    // To fetch older messages before a given message ID (for infinite scroll)
+    @GetMapping("/{chatId}/messages")
+    public ResponseEntity<List<MessageDTO>> getOlderMessages(
+        @PathVariable Long chatId,
+        @RequestParam Long beforeId,
+        @AuthenticationPrincipal CustomUserDetails user
+    ) {
+        List<MessageDTO> messages = chatService.loadOlderMessages(chatId, beforeId);
+        return ResponseEntity.ok(messages);
+    }
 }
