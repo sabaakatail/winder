@@ -2,13 +2,9 @@ package com.matchme.services;
 
 import com.matchme.dto.MessageDTO;
 import com.matchme.entities.Chat;
-import com.matchme.entities.Connection;
 import com.matchme.entities.Message;
-import com.matchme.enums.ConnectionStatus;
-import com.matchme.exceptions.InvalidRequestException;
 import com.matchme.exceptions.ResourceNotFoundException;
 import com.matchme.repositories.ChatRepository;
-import com.matchme.repositories.ConnectionRepository;
 import com.matchme.repositories.MessageRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
