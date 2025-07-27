@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -146,5 +147,21 @@ public class ChatService {
                 chat.getLastMessageAt(),
                 hasUnread
         );
+    }
+
+    // Loads older chat messages before a given message ID, for infinite scroll on chat history
+    @Transactional(readOnly = true)
+    public List<MessageDTO> loadOlderMessages(Long chatId, Long beforeMessageId) {
+        // Default sort is by ID DESC via repository
+        Pageable pageable = PageRequest.of(0, PAGE_SIZE);
+        Page<Message> messagePage = messageRepository.findByChatIdAndIdLessThanOrderByIdDesc(chatId, beforeMessageId, pageable);
+        List<MessageDTO> messages = new ArrayList<>(
+                messagePage.getContent().stream()
+                        .map(MessageDTO::fromEntity)
+                        .toList()
+        );
+        // Reverse to maintain chronological order for UI
+        Collections.reverse(messages);
+        return messages;
     }
 }
