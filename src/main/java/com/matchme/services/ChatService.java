@@ -151,7 +151,11 @@ public class ChatService {
 
     // Loads older chat messages before a given message ID, for infinite scroll on chat history
     @Transactional(readOnly = true)
-    public List<MessageDTO> loadOlderMessages(Long chatId, Long beforeMessageId) {
+    public List<MessageDTO> loadOlderMessages(Long chatId, Long beforeMessageId, Long currentUserId) {
+        // Make sure the user is part of this chat
+        if (!chatRepository.isUserInChat(chatId, currentUserId)) {
+            throw new AccessDeniedException("User is not part of this chat");
+        }
         // Default sort is by ID DESC via repository
         Pageable pageable = PageRequest.of(0, PAGE_SIZE);
         Page<Message> messagePage = messageRepository.findByChatIdAndIdLessThanOrderByIdDesc(chatId, beforeMessageId, pageable);
