@@ -57,7 +57,7 @@ public class ChatController {
         @RequestParam Long beforeId,
         @AuthenticationPrincipal CustomUserDetails user
     ) {
-        List<MessageDTO> messages = chatService.loadOlderMessages(chatId, beforeId);
+        List<MessageDTO> messages = chatService.loadOlderMessages(chatId, beforeId, user.getId());
         return ResponseEntity.ok(messages);
     }
 }
