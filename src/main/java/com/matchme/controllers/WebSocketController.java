@@ -15,7 +15,6 @@ import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.simp.SimpMessageSendingOperations;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 
 import java.security.Principal;
@@ -37,9 +36,11 @@ public class WebSocketController {
     @MessageMapping("/chat/{chatId}/send")
     public void sendMessage(@DestinationVariable Long chatId,
                            @Payload @Valid SendMessageRequest request,
-                           @AuthenticationPrincipal CustomUserDetails user) {
-        System.out.println("WebSocket message received - chatId: " + chatId + ", content: " + request.content());
-        System.out.println("User ID: " + user.getId());
+                           Principal principal) {
+        // Get the user from SecurityContext instead of using @AuthenticationPrincipal
+        UsernamePasswordAuthenticationToken auth = (UsernamePasswordAuthenticationToken) principal;
+        CustomUserDetails user = (CustomUserDetails) auth.getPrincipal();
+        
         Set<ConstraintViolation<SendMessageRequest>> violations = validator.validate(request);
         if (!violations.isEmpty()) {
             String errorMsg = violations.stream()
@@ -47,17 +48,19 @@ public class WebSocketController {
                     .collect(Collectors.joining("; "));
             throw new InvalidRequestException(errorMsg);
         }
-        System.out.println("About to call messageService.sendMessage()");
         messageService.sendMessage(chatId, request.content(), user.getId());
-        System.out.println("messageService.sendMessage() completed");
     }
 
     @MessageMapping("/chat/{chatId}/typing")
     public void handleTyping(
             @DestinationVariable Long chatId,
             @Payload TypingEventDTO event,
-            @AuthenticationPrincipal CustomUserDetails user
+            Principal principal
     ) {
+        // Get the user from SecurityContext instead of using @AuthenticationPrincipal
+        UsernamePasswordAuthenticationToken auth = (UsernamePasswordAuthenticationToken) principal;
+        CustomUserDetails user = (CustomUserDetails) auth.getPrincipal();
+        
         TypingNotifyDTO notification = new TypingNotifyDTO(user.getId(), event.type());
         messagingTemplate.convertAndSend("/topic/chat/" + chatId + "/typing", notification);
     }
