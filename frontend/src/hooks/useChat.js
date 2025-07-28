@@ -133,7 +133,7 @@ export const useChat = (connectionId, userName) => {
       });
       
       if (response.ok) {
-        const newMessage = await response.json(); // MessageDTO from your MessageService
+        const newMessage = await response.json(); // MessageDTO from MessageService
         // Only add to messages if WebSocket is not connected (to avoid duplicates)
         if (!webSocketService.isConnected()) {
           setMessages(prev => [...prev, newMessage]);

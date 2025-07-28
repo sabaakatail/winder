@@ -44,7 +44,6 @@ function Dashboard() {
       description: "Chat with your connections",
       path: "/chats",
       color: "#722ed1",
-      disabled: false
     }
   ];
 

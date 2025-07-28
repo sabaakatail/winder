@@ -59,7 +59,7 @@ function TopNavigation({ profile }) {
       icon: <MessageOutlined />,
       label: "Messages",
       path: "/chats",
-      
+     
     }
   ];
 
