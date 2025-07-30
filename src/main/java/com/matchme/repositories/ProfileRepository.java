@@ -13,6 +13,8 @@ import java.util.Optional;
 
 @Repository
 public interface ProfileRepository extends JpaRepository<Profile, Long>{
+    boolean existsByEmail(String email);
+
     Optional<Profile> findByEmail(String email);
 
     // Find candidates in a specific region, excluding the requester themselves
