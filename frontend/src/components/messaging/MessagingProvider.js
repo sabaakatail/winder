@@ -75,11 +75,16 @@ function MessagingProvider({ children }) {
     );
   };
 
+  const closeAllChats = () => {
+    setOpenChats([]);
+  };
+
   const contextValue = {
     openChat,
     closeChat,
     minimizeChat,
     maximizeChat,
+    closeAllChats,
     openChats
   };
 
