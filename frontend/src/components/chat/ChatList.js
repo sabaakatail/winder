@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, forwardRef, useImperativeHandle } from "react";
 import { Spin, Typography, Empty } from "antd";
 import { MessageOutlined } from "@ant-design/icons";
 import ChatCard from "./ChatCard";
 
 const { Text } = Typography;
 
-function ChatList({ onChatSelect }) {
+const ChatList = forwardRef(({ onChatSelect }, ref) => {
   const [chats, setChats] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -45,6 +45,10 @@ function ChatList({ onChatSelect }) {
       setLoading(false);
     }
   };
+
+  useImperativeHandle(ref, () => ({
+    fetchChats
+  }));
 
   // Fetch chats on component mount
   useEffect(() => {
@@ -123,6 +127,6 @@ function ChatList({ onChatSelect }) {
       ))}
     </div>
   );
-}
+});
 
 export default ChatList;
