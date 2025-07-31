@@ -57,12 +57,24 @@ function ChatCard({ chat, onClick }) {
             justifyContent: "space-between", 
             alignItems: "center"
           }}>
-            <Text strong style={{ 
-              fontSize: "14px",
-              color: "#262626"
-            }}>
-              {userName}
-            </Text>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <Text strong style={{ 
+                fontSize: "14px",
+                color: "#262626"
+              }}>
+                {userName}
+              </Text>
+              {chat.hasUnread && (
+                <span style={{
+                  display: "inline-block",
+                  width: 10,
+                  height: 10,
+                  borderRadius: "50%",
+                  background: "#ff3b30",
+                  marginLeft: 2
+                }} />
+              )}
+            </div>
             <Text style={{ 
               fontSize: "12px", 
               color: "#8c8c8c",
