@@ -3,6 +3,7 @@ import { Input, Button, Typography, Space, Spin } from "antd";
 import { SendOutlined } from "@ant-design/icons";
 import { useChat } from "../../hooks/useChat";
 import UserAvatar from "../UserAvatar";
+import TypingIndicator from "../messaging/TypingIndicator";
 
 const { Text } = Typography;
 
@@ -11,10 +12,11 @@ function ChatWindowContent({ selectedChat }) {
   const [userName, setUserName] = useState(`User ${selectedChat.otherUserId}`);
   
   // Use connectionId from selectedChat (now included in ChatListDTO)
-  const { messages, loading, sendMessage } = useChat(selectedChat.connectionId, userName);
+  const { messages, loading, sendMessage, isOtherUserTyping, sendTypingStarted, sendTypingStopped } = useChat(selectedChat.connectionId, userName);
   
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
+  const typingTimeout = useRef();
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -42,6 +44,19 @@ function ChatWindowContent({ selectedChat }) {
       e.preventDefault();
       handleSendMessage();
     }
+  };
+
+  const handleInputChange = (e) => {
+    setMessage(e.target.value);
+    sendTypingStarted();
+    clearTimeout(typingTimeout.current);
+    typingTimeout.current = setTimeout(() => {
+      sendTypingStopped();
+    }, 1500);
+  };
+
+  const handleInputBlur = () => {
+    sendTypingStopped();
   };
 
   const formatTime = (timestamp) => {
@@ -134,7 +149,8 @@ function ChatWindowContent({ selectedChat }) {
           </div>
         )}
       </div>
-
+      {/* Typing Indicator moved above input */}
+      <TypingIndicator isTyping={isOtherUserTyping} userName={userName} />
       {/* Message Input */}
       <div style={{
         padding: "16px",
@@ -145,7 +161,8 @@ function ChatWindowContent({ selectedChat }) {
           <Input
             ref={inputRef}
             value={message}
-            onChange={(e) => setMessage(e.target.value)}
+            onChange={handleInputChange}
+            onBlur={handleInputBlur}
             onPressEnter={handleKeyPress}
             placeholder="Type a message..."
             style={{ 
