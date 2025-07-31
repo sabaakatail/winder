@@ -7,6 +7,7 @@ export const useChat = (connectionId, userName) => {
   const [loading, setLoading] = useState(false);
   const [chatId, setChatId] = useState(null);
   const [otherUserId, setOtherUserId] = useState(null);
+  const [isOtherUserTyping, setIsOtherUserTyping] = useState(false);
   
   // Keep track of subscriptions to clean them up
   const subscriptionsRef = useRef([]);
@@ -41,9 +42,26 @@ export const useChat = (connectionId, userName) => {
           });
         }
       );
-
       if (chatSubId) {
         subscriptionsRef.current.push(chatSubId);
+      }
+
+      // Subscribe to typing notifications
+      const typingSubId = webSocketService.subscribe(
+        `/topic/chat/${currentChatId}/typing`,
+        (typingDto) => {
+          // TypingNotifyDTO: { senderId, type }
+          if (typingDto.senderId === otherUserId) {
+            if (typingDto.type === "TYPING_STARTED") {
+              setIsOtherUserTyping(true);
+            } else if (typingDto.type === "TYPING_STOPPED") {
+              setIsOtherUserTyping(false);
+            }
+          }
+        }
+      );
+      if (typingSubId) {
+        subscriptionsRef.current.push(typingSubId);
       }
 
       // Subscribe to user notifications queue
@@ -55,7 +73,6 @@ export const useChat = (connectionId, userName) => {
           // This could trigger badge updates, sounds, etc.
         }
       );
-
       if (notificationSubId) {
         subscriptionsRef.current.push(notificationSubId);
       }
@@ -65,7 +82,7 @@ export const useChat = (connectionId, userName) => {
       console.error('Failed to set up WebSocket subscriptions:', error);
       // WebSocket connection failed, but HTTP fallback will still work
     }
-  }, []);
+  }, [otherUserId]);
 
   // Initialize chat - calls your ChatService backend
   const initializeChat = useCallback(async () => {
@@ -150,6 +167,25 @@ export const useChat = (connectionId, userName) => {
     return false;
   }, [chatId]);
 
+  // Send typing events to backend
+  const sendTypingStarted = useCallback(() => {
+    if (chatId && webSocketService.isConnected()) {
+      webSocketService.sendMessage(
+        `/app/chat/${chatId}/typing`,
+        { type: "TYPING_STARTED" }
+      );
+    }
+  }, [chatId]);
+
+  const sendTypingStopped = useCallback(() => {
+    if (chatId && webSocketService.isConnected()) {
+      webSocketService.sendMessage(
+        `/app/chat/${chatId}/typing`,
+        { type: "TYPING_STOPPED" }
+      );
+    }
+  }, [chatId]);
+
   // Refresh chat by re-fetching messages
   const refreshChat = useCallback(() => {
     initializeChat();
@@ -200,6 +236,9 @@ export const useChat = (connectionId, userName) => {
     sendMessage,
     refreshChat,
     chatId,
-    otherUserId
+    otherUserId,
+    sendTypingStarted,
+    sendTypingStopped,
+    isOtherUserTyping
   };
 };
