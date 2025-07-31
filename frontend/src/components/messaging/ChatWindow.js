@@ -7,6 +7,7 @@ import {
 } from "@ant-design/icons";
 import { useChat } from "../../hooks/useChat";
 import Avatar from "../Avatar";
+import TypingIndicator from "./TypingIndicator";
 
 const { Text } = Typography;
 
@@ -22,10 +23,11 @@ function ChatWindow({
   position = { bottom: 20, right: 20 }
 }) {
   const [message, setMessage] = useState("");
-  const { messages, loading, isConnected, sendMessage, otherUserId } = useChat(connectionId, userName);
+  const { messages, loading, isConnected, sendMessage, otherUserId, isOtherUserTyping, sendTypingStarted, sendTypingStopped } = useChat(connectionId, userName);
   
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
+  const typingTimeout = useRef();
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -55,6 +57,19 @@ function ChatWindow({
       e.preventDefault();
       handleSendMessage();
     }
+  };
+
+  const handleInputChange = (e) => {
+    setMessage(e.target.value);
+    sendTypingStarted();
+    clearTimeout(typingTimeout.current);
+    typingTimeout.current = setTimeout(() => {
+      sendTypingStopped();
+    }, 1500); // 1.5 seconds after last keypress
+  };
+
+  const handleInputBlur = () => {
+    sendTypingStopped();
   };
 
   const formatTime = (timestamp) => {
@@ -197,7 +212,8 @@ function ChatWindow({
               )}
               <div ref={messagesEndRef} />
             </div>
-
+            {/* Typing indicator below messages */}
+            <TypingIndicator isTyping={isOtherUserTyping} userName={userName} />
             <Divider style={{ margin: 0 }} />
 
             {/* Input Area */}
@@ -210,7 +226,8 @@ function ChatWindow({
                   ref={inputRef}
                   placeholder="Type a message..."
                   value={message}
-                  onChange={(e) => setMessage(e.target.value)}
+                  onChange={handleInputChange}
+                  onBlur={handleInputBlur}
                   onKeyPress={handleKeyPress}
                   style={{ 
                     width: "calc(100% - 40px)",
