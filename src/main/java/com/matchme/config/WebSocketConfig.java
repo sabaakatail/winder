@@ -20,12 +20,17 @@ import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBr
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 @Configuration
 @EnableWebSocketMessageBroker
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     private final AppUserDetailsService userDetailsService;
     private final JwtService jwtService;
+    // Store authenticated users by session ID for proper cleanup
+    private final Map<String, UsernamePasswordAuthenticationToken> sessionAuthMap = new ConcurrentHashMap<>();
 
     public WebSocketConfig(AppUserDetailsService userDetailsService, JwtService jwtService) {
         this.userDetailsService = userDetailsService;
@@ -67,6 +72,12 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                                    );
                                 SecurityContextHolder.getContext().setAuthentication(authentication);
                                 accessor.setUser(authentication);
+                                
+                                // Store authentication in session map for cleanup on disconnect
+                                String sessionId = accessor.getSessionId();
+                                if (sessionId != null) {
+                                    sessionAuthMap.put(sessionId, authentication);
+                                }
                             } else {
                                 return null; // Token invalid
                             }
@@ -75,6 +86,27 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                         }
                     } else {
                         return null; // No auth token, reject connection
+                    }
+                } else if (accessor != null && StompCommand.DISCONNECT.equals(accessor.getCommand())) {
+                    // Clean up authentication on disconnect
+                    String sessionId = accessor.getSessionId();
+                    if (sessionId != null) {
+                        sessionAuthMap.remove(sessionId);
+                        SecurityContextHolder.clearContext();
+                    }
+                } else if (accessor != null && StompCommand.MESSAGE.equals(accessor.getCommand())) {
+                    // For MESSAGE commands, restore authentication from session map
+                    String sessionId = accessor.getSessionId();
+                    if (sessionId != null) {
+                        UsernamePasswordAuthenticationToken authentication = sessionAuthMap.get(sessionId);
+                        if (authentication != null) {
+                            SecurityContextHolder.getContext().setAuthentication(authentication);
+                            accessor.setUser(authentication);
+                        } else {
+                            return null; // No authentication found for session
+                        }
+                    } else {
+                        return null; // No session ID
                     }
                 }
                 return message;

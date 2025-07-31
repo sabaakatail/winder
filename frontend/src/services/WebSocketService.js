@@ -8,6 +8,7 @@ class WebSocketService {
     this.subscriptions = new Map();
     this.messageCallbacks = new Map();
     this.connectionCallbacks = [];
+    this.intentionallyDisconnected = false; // Track if disconnect was intentional
   }
 
   connect() {
@@ -19,12 +20,21 @@ class WebSocketService {
       const token = localStorage.getItem('token');
       console.log('Attempting WebSocket connection with token:', token ? 'present' : 'missing');
 
+      // Don't connect if no token available (user not logged in)
+      if (!token) {
+        reject(new Error('No authentication token available'));
+        return;
+      }
+
+      // Reset intentional disconnect flag when connecting
+      this.intentionallyDisconnected = false;
+
       // Create STOMP client with SockJS - connect directly to backend
       this.client = new Client({
         webSocketFactory: () => new SockJS('http://localhost:8080/ws'),
-        connectHeaders: token ? {
+        connectHeaders: {
           Authorization: `Bearer ${token}`
-        } : {},
+        },
         debug: (str) => {
           console.log('STOMP Debug:', str);
         },
@@ -62,6 +72,14 @@ class WebSocketService {
         console.log('WebSocket closed:', event);
         this.connected = false;
         this.connectionCallbacks.forEach(callback => callback(false));
+        
+        // Don't attempt to reconnect if disconnection was intentional (logout)
+        if (this.intentionallyDisconnected) {
+          console.log('WebSocket disconnected intentionally, preventing reconnection');
+          if (this.client) {
+            this.client.reconnectDelay = 0; // Disable reconnection
+          }
+        }
       };
 
       // Start the connection
@@ -71,10 +89,13 @@ class WebSocketService {
 
   disconnect() {
     if (this.client) {
+      // Mark as intentionally disconnected to prevent auto-reconnect
+      this.intentionallyDisconnected = true;
       this.client.deactivate();
       this.connected = false;
       this.subscriptions.clear();
       this.messageCallbacks.clear();
+      console.log('WebSocket intentionally disconnected');
     }
   }
 
@@ -119,6 +140,14 @@ class WebSocketService {
   sendMessage(destination, body, headers = {}) {
     if (!this.connected || !this.client) {
       console.warn('WebSocket not connected, cannot send message');
+      return false;
+    }
+
+    // Double-check that user is still authenticated
+    const token = localStorage.getItem('token');
+    if (!token) {
+      console.warn('No authentication token, cannot send message');
+      this.disconnect(); // Disconnect if no token
       return false;
     }
 
