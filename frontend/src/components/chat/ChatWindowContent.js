@@ -7,7 +7,7 @@ import TypingIndicator from "../messaging/TypingIndicator";
 
 const { Text } = Typography;
 
-function ChatWindowContent({ selectedChat }) {
+function ChatWindowContent({ selectedChat, onMessagesLoaded }) {
   const [message, setMessage] = useState("");
   const [userName, setUserName] = useState(`User ${selectedChat.otherUserId}`);
   
@@ -67,6 +67,14 @@ function ChatWindowContent({ selectedChat }) {
       minute: '2-digit'
     });
   };
+
+  useEffect(() => {
+    // When selectedChat changes and messages are loaded, notify parent
+    if (!loading && messages && onMessagesLoaded) {
+      onMessagesLoaded();
+    }
+    // Only run when selectedChat, loading, or messages change
+  }, [selectedChat, loading, messages, onMessagesLoaded]);
 
   return (
     <div style={{ 
