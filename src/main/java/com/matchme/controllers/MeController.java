@@ -107,8 +107,6 @@ public class MeController {
         authService.updateUserPassword(userId, updatePasswordDTO);
         return ResponseEntity.noContent().build();
     }
-    // TODO: Frontend part should:
-    //  4. Display a success message explaining why they were logged out
 
     @PutMapping(value = "/profile-picture", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     // <?> signifies the response body can be of any type
