@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { Row, Col, Typography } from "antd";
 import { MessageOutlined } from "@ant-design/icons";
 import ChatList from "./components/chat/ChatList";
@@ -8,10 +8,18 @@ const { Title } = Typography;
 
 function ChatsPage() {
   const [selectedChat, setSelectedChat] = useState(null);
+  const chatListRef = useRef();
 
   // Handle chat selection from ChatList
   const handleChatSelect = (chat) => {
     setSelectedChat(chat);
+  };
+
+  // Called after messages are loaded in ChatWindowContent so the read status can be updated
+  const handleMessagesLoaded = () => {
+    if (chatListRef.current && chatListRef.current.fetchChats) {
+      chatListRef.current.fetchChats();
+    }
   };
 
   return (
@@ -45,7 +53,7 @@ function ChatsPage() {
             </Title>
           </div>
           
-          <ChatList onChatSelect={handleChatSelect} />
+          <ChatList ref={chatListRef} onChatSelect={handleChatSelect} />
         </Col>
 
         {/* Right Column - Chat Window */}
@@ -56,7 +64,7 @@ function ChatsPage() {
           flexDirection: "column"
         }}>
           {selectedChat ? (
-            <ChatWindowContent selectedChat={selectedChat} />
+            <ChatWindowContent selectedChat={selectedChat} onMessagesLoaded={handleMessagesLoaded} />
           ) : (
             <div style={{
               flex: 1,
