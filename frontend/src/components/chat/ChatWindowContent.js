@@ -10,21 +10,16 @@ const { Text } = Typography;
 function ChatWindowContent({ selectedChat, onMessagesLoaded }) {
   const [message, setMessage] = useState("");
   const [userName, setUserName] = useState(`User ${selectedChat.otherUserId}`);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
   
   // Use connectionId from selectedChat (now included in ChatListDTO)
-  const { messages, loading, sendMessage, isOtherUserTyping, sendTypingStarted, sendTypingStopped } = useChat(selectedChat.connectionId, userName);
+  const { messages, loading, sendMessage, isOtherUserTyping, sendTypingStarted, sendTypingStopped, prependMessages } = useChat(selectedChat.connectionId, userName);
   
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
   const typingTimeout = useRef();
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
+  const messagesAreaRef = useRef();
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -76,6 +71,43 @@ function ChatWindowContent({ selectedChat, onMessagesLoaded }) {
     // Only run when selectedChat, loading, or messages change
   }, [selectedChat, loading, messages, onMessagesLoaded]);
 
+  // Infinite scroll: load older messages when scrolled to top
+  useEffect(() => {
+    const handleScroll = async () => {
+      if (!messagesAreaRef.current || loadingOlder || !hasMore || messages.length === 0) return;
+      if (messagesAreaRef.current.scrollTop === 0) {
+        setLoadingOlder(true);
+        const oldestMsgId = messages[0].id || messages[0].messageId;
+        try {
+          const token = localStorage.getItem("token");
+          const headers = token ? { Authorization: `Bearer ${token}` } : {};
+          const resp = await fetch(`/v1/api/chats/${selectedChat.chatId || selectedChat.connectionId}/messages?beforeId=${oldestMsgId}`, { headers });
+          if (resp.ok) {
+            const older = await resp.json();
+            if (older.length === 0) setHasMore(false);
+            else {
+              setHasMore(true);
+              // Maintain scroll position after prepending
+              const prevHeight = messagesAreaRef.current.scrollHeight;
+              prependMessages(older);
+              setTimeout(() => {
+                if (messagesAreaRef.current)
+                  messagesAreaRef.current.scrollTop = messagesAreaRef.current.scrollHeight - prevHeight;
+              }, 0);
+            }
+          } else {
+            setHasMore(false);
+          }
+        } finally {
+          setLoadingOlder(false);
+        }
+      }
+    };
+    const area = messagesAreaRef.current;
+    if (area) area.addEventListener('scroll', handleScroll);
+    return () => area && area.removeEventListener('scroll', handleScroll);
+  }, [messages, loadingOlder, hasMore, selectedChat, prependMessages]);
+
   return (
     <div style={{ 
       flex: 1,
@@ -105,12 +137,20 @@ function ChatWindowContent({ selectedChat, onMessagesLoaded }) {
       </div>
 
       {/* Messages Area */}
-      <div style={{
-        flex: 1,
-        padding: "16px",
-        overflowY: "auto",
-        background: "#fff"
-      }}>
+      <div
+        ref={messagesAreaRef}
+        style={{
+          flex: 1,
+          padding: "16px",
+          overflowY: "auto",
+          background: "#fff"
+        }}
+      >
+        {loadingOlder && (
+          <div style={{ textAlign: "center", padding: "8px" }}>
+            <Spin size="small" />
+          </div>
+        )}
         {loading ? (
           <div style={{ textAlign: "center", padding: "20px" }}>
             <Spin size="large" />
