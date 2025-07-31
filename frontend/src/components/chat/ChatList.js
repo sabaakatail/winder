@@ -5,7 +5,7 @@ import ChatCard from "./ChatCard";
 
 const { Text } = Typography;
 
-const ChatList = forwardRef(({ onChatSelect }, ref) => {
+const ChatList = forwardRef(({ onChatSelect, unreadChats }, ref) => {
   const [chats, setChats] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -121,7 +121,7 @@ const ChatList = forwardRef(({ onChatSelect }, ref) => {
       {chats.map((chat) => (
         <ChatCard
           key={chat.chatId}
-          chat={chat}
+          chat={{ ...chat, hasUnread: unreadChats && unreadChats.has(chat.chatId) }}
           onClick={handleChatClick}
         />
       ))}
