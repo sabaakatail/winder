@@ -49,7 +49,6 @@ public class GlobalExceptionHandler {
     // Handler for permission denied errors
     // We treat access denied error the same as a "not found"
     // to avoid revealing the existence of a resource to unauthorized users
-    // TODO: Test it when we implemented the business logic that User A should not see User B's profile unless they're connected
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<Object> handleAccessDenied(AccessDeniedException ex) {
         ResourceNotFoundException notFoundException = new ResourceNotFoundException(
