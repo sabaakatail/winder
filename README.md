@@ -1,23 +1,29 @@
-# Match Me - Hiking Partner Matching App
-a web-based platform designed to connect hiking enthusiasts based on their location, experience, and hiking preferences. 
-The service provides a complete RESTful and WebSocket API for user management, recommendations, connections, and real-time chat.
+# Winder - Hiking Partner Matching App
+Winder is a full-stack web application that designed to connect hiking enthusiasts based on their location, profile and preferences.
+Built with React, Spring Boot, WebSockets, and PostgreSQL, it supports rapid testing with 100+ seed users and is fully containerized with Docker.
 
 
 ## 🌟 Core Features
 
-🔒 Secure signup/login using JWT authentication. Passwords are securely hashed using BCrypt.
+**🔒 JWT-Based Authentication:** Secure signup and login using JSON Web Tokens. Passwords are hashed with BCrypt to ensure user credential safety.
 
-- **Profile management:** Users can create and manage detailed profiles including
+**👤 Profile Management:** User can create and update rich hiking profiles, including experience level, pace, regions, languages, and hike types.
 
-- **Recommendation Engine:** A service that suggests potential hiking partners to users based on a scoring algorithm that matches profile attributes and preferences.
+**🤝 Recommendation Engine:** Suggests potential hiking partners using a scoring algorithm that compares user attributes and preferences for optimal matching.
 
-- **Connection Management:** A full connection lifecycle system allows users to send, accept, decline, and disconnect from other hikers.
+**🔗 Connection Management:** A full connection lifecycle system allows users to send, accept, decline, and disconnect from other hikers.
 
-💬 Real-time chat via WebSocket (using STOMP) It includes: Persistent chat history, Real-time presence indicators, "Typing in progress" notifications.
+**💬 Real-time chat:** Built with WebSocket (STOMP) and includes:
+- Persistent chat history 
+- Live online/offline user status indicators
+- Typing indicators
+- Unread message notifications
 
-- **Access Control:** A robust security layer ensures users can only view profiles they are permitted to see (i.e., they are connected, have a pending request, or have been recommended).
+**🔐 Access Control:** Ensure users can only view profiles they are authorized to (e.g., connected users, pending requests, or matches from the recommendation engine)
 
-🧪 Seed support for 100+ fake profiles for testing
+**🧪 Data Seeding Support:** Can be started in a special seed mode to load 100+ realistic test profiles, with consistent results.
+
+---
 
 ## 🛠️ Tech Stack
 
@@ -41,8 +47,7 @@ The service provides a complete RESTful and WebSocket API for user management, r
 
 - API Documentation: OpenAPI 3.0 (Swagger UI)
 
-
-## 🔐 Security & Access Control
+---
 
 ## 👩🏽‍💻 Setup Instructions
 
@@ -56,67 +61,72 @@ The service provides a complete RESTful and WebSocket API for user management, r
 
 ### Step 1: Clone the Repository
 
-### Step 2: Set JWT_SECRET Environment Variable
-
+### Step 2: Configure the JWT Secret
+A secure, random secret is required to sign the JSON Web Tokens
 1. Run the helper script:
 ```bash
 ./setup.sh
 ```
-2. Edit `.env` and replace the placeholder value with a real long secret (32+ characters).
+2. Edit the newly created `.env` and replace the placeholder value with a real long secret (32+ characters).
 3. Run `./setup.sh` again → ✅ Export the real values
 
-### Step 3: Start PostgreSQL with Docker
+### Step 3: Start the Database with Docker
 ```bash
 docker compose up -d
 ```
 We use Docker to provide a consistent, pre-configured PostgreSQL service
 
-### Step 4: Build the Backend
-
+### Step 4: Build and Run the Backend
+1. Build the application with Maven:
 ```bash
 mvn clean install
 ```
+2. Run the application:
 
-## Usage
-
-### ✅ Run the app normally
 ```bash
 mvn spring-boot:run
 ```
-Make sure it's running at: [port 8080](http://localhost:8080)
 
-OpenAPI Specification: http://localhost:8080/v3/api-docs.yaml
+The backend server will start on http://localhost:8080
 
-Open swagger UI: http://localhost:8080/swagger-ui/index.html
-
-### 🧪 Optional: Seed 100 Fake Users
-
-1. Run in seed mode:
-```bash
-mvn spring-boot:run -Dspring-boot.run.profiles=seed-data
-```
-- You can change the count in `application-seed-data.properties`:
-```bash
-# Change the value as you like
-seed.count=100
-```
-
-2. Then re-run the app in normal mode: `mvn spring-boot:run`
-
-Once fake users are seeded, they're in the shared database, and new users can get matched with them.
-
-### Then Run Frontend
+### Step 5: Run the Frontend
 
 ```bash
 cd frontend
 npm install
 npm start
 ```
-This will be running on http://localhost:3000
+The frontend will be available at http://localhost:3000
 
 
-### Resources
+### 🧪 Optional: Load 100+ Fake Users for Testing
 
-- [Implementing Swagger with SpringBoot](https://medium.com/@ruwanpradeep9911/implementing-swagger-with-spring-boot-a-step-by-step-guide-4b121e607bd1)
-- For adding react and configuring maven to add frontend: [CRUD Application With React](https://www.baeldung.com/spring-boot-react-crud)
+- You can customize the number of users in `application-seed-data.properties`:
+```bash
+seed.count=100   # Change the value as you like, default number is 100
+```
+1. Run in seed mode:
+```bash
+mvn spring-boot:run -Dspring-boot.run.profiles=seed-data
+```
+
+After the console showing that the seeding process is complete, stop the application (Ctrl+C).
+
+2. Then re-run the app in normal mode: `mvn spring-boot:run`
+
+Once fake users are seeded, they're in the shared database, and new users can get matched with them.
+
+---
+
+## 📚 Helpful Information
+
+- **API Documentation:**  
+  Once the backend is running, access interactive API docs via Swagger UI:   
+  👉 http://localhost:8080/swagger-ui/index.html
+
+- **Seeded User Credentials:**   
+  To log in as one of the fake users for testing:
+  - **Email**: `seed.user.{number}@email.test`   
+    ((Replace `{number}` with any number from 0 to `seed.count` - 1))
+  - **Password**: `Password123!`
 
