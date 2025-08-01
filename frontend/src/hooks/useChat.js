@@ -229,6 +229,10 @@ export const useChat = (connectionId, userName) => {
     }
   }, [initializeChat, connectionId, cleanupSubscriptions]);
 
+  const prependMessages = useCallback((older) => {
+    setMessages(prev => [...older, ...prev]);
+  }, []);
+
   return {
     messages,
     loading,
@@ -239,6 +243,7 @@ export const useChat = (connectionId, userName) => {
     otherUserId,
     sendTypingStarted,
     sendTypingStopped,
-    isOtherUserTyping
+    isOtherUserTyping,
+    prependMessages
   };
 };
