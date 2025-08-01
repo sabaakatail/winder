@@ -71,7 +71,7 @@ function TopNavigation({ profile }) {
     if (path === "/connections") return "connections";
     if (path === "/recommendations") return "recommendations";
     if (path === "/chats") return "messages";
-    if (path.startsWith("/user/")) return ""; // User pages don't highlight nav
+    if (path.startsWith("/user/")) return ""; 
     return "";
   };
 
@@ -89,39 +89,46 @@ function TopNavigation({ profile }) {
       zIndex: 1000,
       background: "linear-gradient(90deg, #667eea 0%, #764ba2 100%)",
       boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-      padding: "0 24px"
+      padding: isSmallScreen ? "0 12px" : "0"  // Reduced padding on mobile
     }}>
       <div style={{
-        maxWidth: 1200,
+        maxWidth: "100%",  
         margin: "0 auto",
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        height: 64
+        height: 64,
+        padding: isSmallScreen ? "0" : "0 16px"  // Add padding on larger screens
       }}>
         {/* Left side - Brand */}
-        <div 
-          style={{
-            display: "flex",
-            alignItems: "center",
-            cursor: "pointer",
-            color: "white"
-          }}
-          onClick={() => navigate("/dashboard")}
-        >
-          <h2 style={{
-            margin: 0,
-            color: "white",
-            fontSize: "1.5rem",
-            fontWeight: "bold",
-            textShadow: "1px 1px 2px rgba(0,0,0,0.3)"
-          }}>
-            Winder
-          </h2>
-        </div>
+        {!isSmallScreen && (
+          <div 
+            style={{
+              display: "flex",
+              alignItems: "center",
+              cursor: "pointer",
+              color: "white"
+            }}
+            onClick={() => navigate("/dashboard")}
+          >
+            <h2 style={{
+              margin: 0,
+              color: "white",
+              fontSize: "1.5rem",
+              fontWeight: "bold",
+              textShadow: "1px 1px 2px rgba(0,0,0,0.3)"
+            }}>
+              Winder
+            </h2>
+          </div>
+        )}
 
         {/* Center - Navigation Menu */}
-        <div style={{ flex: 1, display: "flex", justifyContent: "center" }}>
+        <div style={{ 
+          flex: 1, 
+          display: "flex", 
+          justifyContent: isSmallScreen ? "flex-start" : "center" 
+        }}>
           {isSmallScreen ? (
             // Icon-only navigation for small screens
             <div style={{
@@ -183,7 +190,10 @@ function TopNavigation({ profile }) {
               style={{
                 background: "transparent",
                 border: "none",
-                fontSize: "14px"
+                fontSize: "14px",
+                width: "100%",  // Use full width
+                display: "flex",
+                justifyContent: "space-evenly"  // Evenly space menu items
               }}
               items={navItems.map(item => ({
                 key: item.key,
@@ -201,57 +211,48 @@ function TopNavigation({ profile }) {
           alignItems: "center",
           gap: isSmallScreen ? 8 : 16
         }}>
-          {/* User Avatar and Name */}
+          {/* User Avatar */}
           {profile && (
-            <div 
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                cursor: "pointer",
-                padding: "8px 12px",
-                borderRadius: "8px",
-                transition: "background 0.2s",
-                color: "white"
-              }}
-              onClick={() => navigate("/me")}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = "rgba(255,255,255,0.1)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = "transparent";
-              }}
-            >
-              {profile.profilePictureUrl ? (
-                <img
-                  src={profile.profilePictureUrl}
-                  alt="Profile"
-                  style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: "50%",
-                    objectFit: "cover"
-                  }}
-                />
-              ) : (
-                <AntAvatar 
-                  icon={<UserOutlined />} 
-                  size={32}
-                  style={{ background: "rgba(255,255,255,0.2)" }}
-                />
-              )}
-              {/* Hide name on small screens */}
-              {!isSmallScreen && (
-                <span style={{ fontSize: "14px", fontWeight: 500 }}>
-                  {profile.firstName}
-                </span>
-              )}
-            </div>
+            <Tooltip title="My Profile" placement="bottom">
+              <div 
+                style={{
+                  cursor: "pointer",
+                  padding: "4px",
+                  borderRadius: "50%",
+                  transition: "background 0.2s"
+                }}
+                onClick={() => navigate("/me")}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = "rgba(255,255,255,0.1)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = "transparent";
+                }}
+              >
+                {profile.profilePictureUrl ? (
+                  <img
+                    src={profile.profilePictureUrl}
+                    alt="Profile"
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: "50%",
+                      objectFit: "cover"
+                    }}
+                  />
+                ) : (
+                  <AntAvatar 
+                    icon={<UserOutlined />} 
+                    size={32}
+                    style={{ background: "rgba(255,255,255,0.2)" }}
+                  />
+                )}
+              </div>
+            </Tooltip>
           )}
           
-          {/* Logout Button */}
-          <LogoutButton />
-          
+          {/* Show Logout button with text on larger screens, icon only on small screens */}
+          <LogoutButton isSmallScreen={isSmallScreen} />
         </div>
       </div>
     </div>
