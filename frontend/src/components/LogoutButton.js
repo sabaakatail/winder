@@ -8,6 +8,7 @@ function LogoutButton({
   style = {},
   icon = false,
   floating = false,
+  isSmallScreen = false,
   ...buttonProps 
 }) {
   const { logout } = useLogout();
@@ -39,12 +40,16 @@ function LogoutButton({
       type="primary"
       danger={true}
       size={floating ? "large" : "default"}
-      style={finalStyle}
-      icon={icon ? <LogoutOutlined /> : undefined}
+      style={{
+        ...finalStyle,
+        minWidth: isSmallScreen ? '40px' : 'auto',
+        padding: isSmallScreen ? '4px 8px' : undefined
+      }}
+      icon={isSmallScreen || icon ? <LogoutOutlined /> : undefined}
       onClick={handleLogout}
       {...buttonProps}
     >
-      {children}
+      {!isSmallScreen && children}
     </Button>
   );
 
