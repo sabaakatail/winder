@@ -14,12 +14,12 @@ export function useConnections() {
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
       
       const [connectionsRes, incomingRes, outgoingRes] = await Promise.all([
-        fetch("/v1/api/connections/accepted-with-details", { headers }), // Updated endpoint
+        fetch("/v1/api/connections/accepted-with-details", { headers }), 
         fetch("/v1/api/connections/requests", { headers }),
         fetch("/v1/api/connections/sent", { headers })
       ]);
 
-      // Set connections directly - no additional user API calls needed!
+      
       if (connectionsRes.ok) {
         const connectionsWithDetails = await connectionsRes.json();
         setConnections(connectionsWithDetails);
@@ -124,7 +124,6 @@ export function useConnections() {
     acceptRequest,
     rejectRequest,
     disconnect,
-    // New functions for chat integration
     getConnectionId,
     isConnectedTo
   };

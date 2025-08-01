@@ -91,11 +91,11 @@ export const useChat = (connectionId, userName) => {
       console.log('WebSocket subscriptions set up for chat:', currentChatId);
     } catch (error) {
       console.error('Failed to set up WebSocket subscriptions:', error);
-      // WebSocket connection failed, but HTTP fallback will still work
+      
     }
   }, [otherUserId]);
 
-  // Initialize chat - calls your ChatService backend
+ 
   const initializeChat = useCallback(async () => {
     if (!connectionId) return;
     
@@ -104,10 +104,9 @@ export const useChat = (connectionId, userName) => {
       const token = localStorage.getItem("token");
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
       
-      // Call your backend: GET /v1/api/chats/{connectionId}
       const response = await fetch(`/v1/api/chats/${connectionId}`, { headers });
       if (response.ok) {
-        const chatData = await response.json(); // ChatDTO from your ChatService
+        const chatData = await response.json(); 
         console.log('Loaded chat data:', chatData);
         console.log('Messages from backend:', chatData.messages);
         setChatId(chatData.chatId);
@@ -127,7 +126,6 @@ export const useChat = (connectionId, userName) => {
     }
   }, [connectionId, setupWebSocketSubscriptions]);
 
-  // Send message - enhanced with WebSocket support and HTTP fallback
   const sendMessage = useCallback(async (content) => {
     if (!content.trim() || !chatId) return false;
 
@@ -163,8 +161,7 @@ export const useChat = (connectionId, userName) => {
       });
       
       if (response.ok) {
-        const newMessage = await response.json(); // MessageDTO from MessageService
-        // Only add to messages if WebSocket is not connected (to avoid duplicates)
+        const newMessage = await response.json(); 
         if (!webSocketService.isConnected()) {
           setMessages(prev => [...prev, newMessage]);
         }
@@ -249,7 +246,7 @@ export const useChat = (connectionId, userName) => {
   return {
     messages,
     loading,
-    isConnected: !!connectionId, // Connected if we have a connectionId
+    isConnected: !!connectionId, 
     sendMessage,
     refreshChat,
     chatId,

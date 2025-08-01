@@ -49,12 +49,12 @@ export const useEmailChange = () => {
         throw new Error("Failed to update email");
       }
 
-      // Call success callback if provided (to update parent state)
+      
       if (onSuccess) {
         onSuccess(newEmail);
       }
 
-      // Clear form and logout user
+    
       clearForm();
       localStorage.removeItem("token");
       localStorage.removeItem("user");
