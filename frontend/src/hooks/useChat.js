@@ -69,8 +69,19 @@ export const useChat = (connectionId, userName) => {
         `/user/queue/messages`,
         (messageDto) => {
           console.log('Received notification:', messageDto);
-          // Handle global notifications here if needed
-          // This could trigger badge updates, sounds, etc.
+          try {
+            const success = webSocketService.sendMessage(
+              `/app/chat/${chatId}/markAsRead`,
+              {}
+            );
+
+            if (success) {
+              console.log('Message sent via WebSocket');
+              return true;
+            }
+          } catch (error) {
+            console.error('WebSocket send failed, falling back to HTTP:', error);
+          }
         }
       );
       if (notificationSubId) {
@@ -136,6 +147,8 @@ export const useChat = (connectionId, userName) => {
         console.error('WebSocket send failed, falling back to HTTP:', error);
       }
     }
+
+
 
     // Fallback to HTTP if WebSocket fails or is not connected
     try {

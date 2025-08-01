@@ -6,8 +6,11 @@ import com.matchme.entities.Message;
 import com.matchme.exceptions.ResourceNotFoundException;
 import com.matchme.repositories.ChatRepository;
 import com.matchme.repositories.MessageRepository;
+import com.matchme.repositories.ProfileRepository;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.repository.CrudRepository;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -23,12 +26,16 @@ public class MessageService {
     private final ChatRepository chatRepository;
     private final SimpMessagingTemplate messagingTemplate;
 
+    private ProfileRepository profileRepository;
+
     public MessageService(MessageRepository messageRepository, 
                          ChatRepository chatRepository,
-                         SimpMessagingTemplate messagingTemplate) {
+                         SimpMessagingTemplate messagingTemplate,
+                         ProfileRepository profileRepository) {
         this.messageRepository = messageRepository;
         this.chatRepository = chatRepository;
         this.messagingTemplate = messagingTemplate;
+        this.profileRepository = profileRepository;
     }
 
     @Transactional
@@ -71,15 +78,23 @@ public class MessageService {
         // Send to both users in the chat using their user IDs, for the live chat view
         String chatTopic = "/topic/chat/" + chat.getId();
         messagingTemplate.convertAndSend(chatTopic, messageDTO);
-        
+
+        String user1Email = profileRepository.findById(chat.getUser1Id())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"))
+                .getEmail();
+
+        String user2Email = profileRepository.findById(chat.getUser2Id())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"))
+                .getEmail();
+
         // Also send individual notifications for triggering global notifications
         messagingTemplate.convertAndSendToUser(
-            chat.getUser1Id().toString(), 
+            user1Email, 
             "/queue/messages", 
             messageDTO
         );
         messagingTemplate.convertAndSendToUser(
-            chat.getUser2Id().toString(), 
+            user2Email, 
             "/queue/messages", 
             messageDTO
         );

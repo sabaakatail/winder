@@ -103,6 +103,18 @@ public class ChatService {
         }
     }
 
+    public void updateLastReadAt(Long currentUserId, Long chatId) {
+        Chat chat = chatRepository.findById(chatId)
+                .orElseThrow(() -> new AccessDeniedException("Chat not found"));
+        // Verify user is part of this chat
+        if (!currentUserId.equals(chat.getUser1Id()) && !currentUserId.equals(chat.getUser2Id())) {
+            throw new AccessDeniedException("You do not have permission to update this chat");
+        }
+        // Update the last read timestamp for the current user
+        updateLastReadAt(currentUserId, chat);
+        chatRepository.save(chat);
+    }
+
     // Helper function to update last read at
     private void updateLastReadAt(Long currentUserId, Chat chat) {
         if (currentUserId.equals(chat.getUser1Id())) {

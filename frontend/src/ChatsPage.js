@@ -13,7 +13,7 @@ function ChatsPage() {
   const chatListRef = useRef();
 
   // Get current user id or username from localStorage (adjust as needed)
-  const currentUserId = localStorage.getItem("userId") || localStorage.getItem("id") || localStorage.getItem("username");
+  const currentUserId = localStorage.getItem("userId");
 
   // Handle chat selection from ChatList
   const handleChatSelect = (chat) => {
@@ -50,11 +50,17 @@ function ChatsPage() {
             // Always log for debug
             console.log('WebSocket message received:', messageDto, 'currentUserId:', currentUserId, 'selectedChat:', selectedChat);
             // Only mark as unread if not sent by current user and not currently open
+
+            const senderIsNotCurrentUser = messageDto.senderId != currentUserId;
+            const chatIsNotSelected = messageDto.chatId != selectedChat?.chatId;
+
             if (
-              (!currentUserId || String(messageDto.senderId) !== String(currentUserId)) &&
-              (!selectedChat || messageDto.chatId !== selectedChat.chatId)
+              senderIsNotCurrentUser && chatIsNotSelected
             ) {
+              console.log('Marking chat as unread:', messageDto.chatId);
               setUnreadChats((prev) => new Set(prev).add(messageDto.chatId));
+            } else {
+              console.log('Message from current user or selected chat, not marking as unread: ' + messageDto.chatId);
             }
           }
         );
@@ -66,7 +72,7 @@ function ChatsPage() {
     return () => {
       if (subId && wsConnected) webSocketService.unsubscribe(subId);
     };
-  }, [currentUserId]); // Only depend on currentUserId, not selectedChat
+  }, [currentUserId, selectedChat]); 
 
   // Initialize unreadChats from backend on first load
   useEffect(() => {

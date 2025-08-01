@@ -20,9 +20,10 @@ function LoginPage() {
       });
       if (response.ok) {
         const data = await response.json();
-        if (data.token) {
+        
           localStorage.setItem("token", data.token);
-        }
+          localStorage.setItem("userId", data.userId);
+
         message.success("Login successful!");
         navigate("/dashboard");
       } else {

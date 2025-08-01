@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 public record MessageDTO(
         Long messageId,
         Long senderId,
+        Long chatId,
         String content,
         LocalDateTime createdAt
 ) {
@@ -14,6 +15,7 @@ public record MessageDTO(
         return new MessageDTO(
                 message.getId(),
                 message.getSenderId(),
+                message.getChatId(),
                 message.getContent(),
                 message.getCreatedAt()
         );

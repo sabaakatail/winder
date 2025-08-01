@@ -9,7 +9,7 @@ export function useLogout() {
   const logout = (redirectTo = "/login", message = null) => {
     // Clear all authentication data
     localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    localStorage.removeItem("userId");
     sessionStorage.clear();
 
     // Disconnect WebSocket to prevent further message sending

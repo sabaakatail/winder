@@ -4,6 +4,7 @@ import com.matchme.dto.SendMessageRequest;
 import com.matchme.dto.TypingEventDTO;
 import com.matchme.dto.TypingNotifyDTO;
 import com.matchme.exceptions.InvalidRequestException;
+import com.matchme.services.ChatService;
 import com.matchme.services.CustomUserDetails;
 import com.matchme.services.MessageService;
 import jakarta.validation.ConstraintViolation;
@@ -23,14 +24,17 @@ import java.util.stream.Collectors;
 
 @Controller
 public class WebSocketController {
+
+    private final ChatService chatService;
     private final SimpMessageSendingOperations messagingTemplate;
     private final MessageService messageService;
     private final Validator validator;
 
-    public WebSocketController(SimpMessageSendingOperations messagingTemplate, MessageService messageService, Validator validator) {
+    public WebSocketController(SimpMessageSendingOperations messagingTemplate, MessageService messageService, Validator validator, ChatService chatService) {
         this.messagingTemplate = messagingTemplate;
         this.messageService = messageService;
         this.validator = validator;
+        this.chatService = chatService;
     }
 
     @MessageMapping("/chat/{chatId}/send")
@@ -49,6 +53,14 @@ public class WebSocketController {
             throw new InvalidRequestException(errorMsg);
         }
         messageService.sendMessage(chatId, request.content(), user.getId());
+    }
+    @MessageMapping("/chat/{chatId}/markAsRead")
+    public void markAsRead(@DestinationVariable Long chatId, Principal principal) {
+        // Get the user from SecurityContext instead of using @AuthenticationPrincipal
+        UsernamePasswordAuthenticationToken auth = (UsernamePasswordAuthenticationToken) principal;
+        CustomUserDetails user = (CustomUserDetails) auth.getPrincipal();
+
+        chatService.updateLastReadAt(user.getId(), chatId);
     }
 
     @MessageMapping("/chat/{chatId}/typing")
